@@ -198,10 +198,10 @@ function liars(table, stake) {
 }
 
 /** The games that can be played for a stake, with the function that settles a finished table. */
-export const RULES = {twentyone, liars, mexico: liars};
+export const RULES = {twentyone, liars, mexico: liars, armwrestle: liars, drinking: liars, darts: liars};
 
 /** The games whose stakes go into one pot for the winner. */
-const POT_GAMES = ["liars", "mexico"];
+const POT_GAMES = ["liars", "mexico", "armwrestle", "drinking", "darts"];
 
 /**
  * Whether a game can be played for a stake.

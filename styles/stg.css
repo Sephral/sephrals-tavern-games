@@ -1308,3 +1308,194 @@
   border: 0;
   border-radius: 6px;
 }
+
+/* Contests: arm wrestling, the drinking contest and darts */
+.stg-tavern .stg-contest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(560px, 100%);
+}
+
+.stg-tavern .stg-formulas {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.stg-tavern .stg-formulas li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stg-tavern .stg-formulas li.turn strong {
+  color: #ffd27a;
+}
+
+.stg-tavern .stg-formulas li.out {
+  opacity: 0.45;
+}
+
+.stg-tavern .stg-formulas li.winner strong {
+  color: #ffd27a;
+}
+
+.stg-tavern .stg-formula {
+  margin-left: 6px;
+  color: #e9d8b0;
+  font-size: var(--font-size-12, 12px);
+  opacity: 0.85;
+}
+
+.stg-tavern .stg-formula-name {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.stg-tavern .stg-roll {
+  margin-left: auto;
+  font-size: var(--font-size-12, 12px);
+  opacity: 0.9;
+  text-align: right;
+}
+
+.stg-tavern .stg-contest-last {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.25);
+  font-size: var(--font-size-13, 13px);
+}
+
+.stg-tavern .stg-contest-last p {
+  margin: 0 0 2px;
+}
+
+.stg-tavern .stg-drink-out {
+  color: #ff8a7a;
+}
+
+.stg-tavern .stg-drink-pass {
+  color: #bfe3a6;
+}
+
+/* Arm wrestling */
+.stg-tavern .stg-arm-ends {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-weight: bold;
+}
+
+.stg-tavern .stg-arm-track {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 3px;
+  width: 100%;
+}
+
+.stg-tavern .stg-arm-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  border-radius: 4px;
+  background: #5b3a22;
+  color: #fff;
+  font-size: 22px;
+}
+
+.stg-tavern .stg-arm-cell.end {
+  background: #7d2f22;
+}
+
+.stg-tavern .stg-arm-cell.marker {
+  background: #d9a83c;
+  box-shadow: 0 0 8px rgb(255 210 122 / 0.7);
+}
+
+.stg-tavern .stg-arm-cell.marker i {
+  color: #3a2614;
+}
+
+/* Drinking contest */
+.stg-tavern .stg-mugs {
+  color: #e0a84f;
+}
+
+.stg-tavern .stg-mugs .lost {
+  color: #e9d8b0;
+  opacity: 0.25;
+}
+
+/* Darts */
+.stg-tavern .stg-darts-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.stg-tavern .stg-darts-main .stg-formulas {
+  flex: 1;
+}
+
+.stg-tavern .stg-dartboard {
+  flex: 0 0 auto;
+  width: min(190px, 34vh);
+  height: auto;
+  border-radius: 50%;
+  background: #1c120b;
+}
+
+.stg-tavern .stg-dartboard .ring.outer { fill: #2f6b3a; }
+.stg-tavern .stg-dartboard .ring.middle { fill: #e9d8b0; }
+.stg-tavern .stg-dartboard .ring.inner { fill: #a12a22; }
+.stg-tavern .stg-dartboard .ring.bull { fill: #1c120b; stroke: #ffd27a; stroke-width: 2; }
+
+.stg-tavern .stg-dartboard .dart {
+  stroke: #fff;
+  stroke-width: 0.8;
+  opacity: 0.9;
+}
+
+.stg-tavern .stg-dartboard .dart:not(.hit) {
+  opacity: 0.5;
+}
+
+.stg-tavern .stg-dartboard .dart.last {
+  stroke: #ffd27a;
+  stroke-width: 1.6;
+  opacity: 1;
+}
+
+.stg-tavern .stg-dartboard .dart.s0, .stg-tavern .stg-dart-key.s0 { fill: #4aa3ff; background: #4aa3ff; }
+.stg-tavern .stg-dartboard .dart.s1, .stg-tavern .stg-dart-key.s1 { fill: #ff7a59; background: #ff7a59; }
+.stg-tavern .stg-dartboard .dart.s2, .stg-tavern .stg-dart-key.s2 { fill: #b178ff; background: #b178ff; }
+.stg-tavern .stg-dartboard .dart.s3, .stg-tavern .stg-dart-key.s3 { fill: #ffd27a; background: #ffd27a; }
+
+.stg-tavern .stg-dart-key {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.stg-tavern .stg-score {
+  min-width: 2.2em;
+  text-align: right;
+}
+
+.stg-settings .stg-bonus-list {
+  margin: 0;
+  padding: 0;
+}

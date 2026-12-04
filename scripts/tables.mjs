@@ -10,6 +10,7 @@ import {cleanRanking, liveSession, newEvening, recordGame, standings, titleFor} 
 import {hasEscrow, settleStake, stakeGame, validStake} from "./games/stakes.mjs";
 import {adapterOf, checkSeat, chargeSeats, creditSeats, formatMoney, moneyAdapter} from "./stakes.mjs";
 import {cleanOffer, newcomersOf, offerAllowed, pickGame} from "./suggest-rules.mjs";
+import {CONTESTS, contestMods} from "./stats.mjs";
 import {countFeature} from "./usage.mjs";
 
 /** Finished tables kept in the list. */
@@ -17,7 +18,8 @@ const KEEP_DONE = 8;
 
 /** Usage counters by game, counted once per game started (also a rematch). */
 export const GAME_FEATURES = {tictactoe: "gameTictactoe", fourinarow: "gameFourinarow", morris: "gameMorris",
-  matches: "gameMatches", pig: "gamePig", ship: "gameShip", liars: "gameLiars", mexico: "gameMexico", twentyone: "gameTwentyone"};
+  matches: "gameMatches", pig: "gamePig", ship: "gameShip", liars: "gameLiars", mexico: "gameMexico", twentyone: "gameTwentyone",
+  armwrestle: "gameArmwrestle", drinking: "gameDrinking", darts: "gameDarts"};
 
 /** Usage counters of the stakes: a table opened with a stake, a stake paid out at the end of a game. */
 export const STAKE_FEATURES = {table: "stakeTable", paid: "stakePaid"};
@@ -151,13 +153,34 @@ async function syncPublic(id) {
 }
 
 /**
+ * The character of a user seat: the one who bets at a table with a stake, else the user's assigned character.
+ * @param {object} seat
+ * @returns {Actor|null}
+ */
+function seatActor(seat) {
+  return (seat.actorId ? game.actors.get(seat.actorId) : null) ?? game.users.get(seat.userId)?.character ?? null;
+}
+
+/**
+ * What a contest needs at its start: the dice of the game system and what each seat's character brings (nothing for the
+ * other games). The stats are read once, at the start, and kept in the state.
+ * @param {object} table
+ * @returns {{profile?: string, mods?: object[]}}
+ */
+function contestOptions(table) {
+  if ( !CONTESTS.includes(table.game) ) return {};
+  return contestMods({contest: table.game, system: game.system.id, enabled: setting("contestStats") !== false, seats: table.seats,
+    actorOf: seatActor, bonuses: setting("contestBonuses") ?? {}});
+}
+
+/**
  * Start a game at a table: a new state, everyone in place.
  * @param {object} table
  * @returns {object}
  */
 function start(table) {
   const g = rules(table.game);
-  const state = g.init(rng, table.seats.length, {goal: setting("pigGoal")});
+  const state = g.init(rng, table.seats.length, {goal: setting("pigGoal"), ...contestOptions(table)});
   if ( GAME_FEATURES[table.game] ) countFeature(MODULE_ID, GAME_FEATURES[table.game]);
   rememberPlayed(table.game);
   // A game can be decided by the deal alone (twenty-one with two cards for everyone)
@@ -824,4 +847,4 @@ export function resumeGuests() {
   }
 }
 
-export const __test__ = {ACTIONS, guestDelay, GUEST_DELAY, start};
+export const __test__ = {ACTIONS, guestDelay, GUEST_DELAY, start, contestOptions};

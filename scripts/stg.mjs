@@ -24,7 +24,7 @@ Hooks.once("init", () => {
   registerSettings();
   registerDebug();
   registerUsage(MODULE_ID, {features: [...Object.values(GAME_FEATURES), ...Object.values(OFFER_FEATURES), ...Object.values(STAKE_FEATURES), ...Object.values(RANKING_FEATURES), ...Object.values(SHARE_FEATURES)],
-    settings: ["chatCards", "pigGoal", "breakOffer", "stakes", "stakeMoney"]});
+    settings: ["chatCards", "pigGoal", "breakOffer", "stakes", "stakeMoney", "contestStats"]});
   Hooks.on("pauseGame", offerOnPause);
   Hooks.on("getSceneControlButtons", onGetSceneControlButtons);
   Hooks.on("renderChatMessageHTML", onRenderChatMessage);

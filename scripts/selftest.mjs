@@ -4,6 +4,7 @@
 
 import {MODULE_ID, TESTED_VERSIONS, esc, t} from "./config.mjs";
 import {GAMES, GUESTS} from "./games/index.mjs";
+import {checkStatPaths} from "./stats.mjs";
 import {pickGame} from "./suggest-rules.mjs";
 
 /**
@@ -42,6 +43,9 @@ function checkAll() {
     }
     check(ok, "STG.SELFTEST.Game", {game: t(`STG.Game.${g.id}.name`)});
   }
+  // The contests read the stats of a character: the paths of the game system still exist
+  const paths = checkStatPaths(game.system.id, game.actors.contents);
+  if ( paths.checked ) check(!paths.missing.length, "STG.SELFTEST.Stats", {name: paths.name, stats: paths.missing.join(", ")});
   return {problems, checks};
 }
 

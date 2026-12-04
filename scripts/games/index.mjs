@@ -2,6 +2,9 @@
  * The games of the tavern and the tavern guests who play them.
  */
 
+import {armwrestle} from "./armwrestle.mjs";
+import {darts} from "./darts.mjs";
+import {drinking} from "./drinking.mjs";
 import {fourinarow} from "./fourinarow.mjs";
 import {liars} from "./liars.mjs";
 import {matches} from "./matches.mjs";
@@ -13,11 +16,12 @@ import {tictactoe} from "./tictactoe.mjs";
 import {twentyone} from "./twentyone.mjs";
 
 /** The games by id, in the order of the menu. */
-export const GAMES = {tictactoe, fourinarow, morris, matches, pig, ship, liars, mexico, twentyone};
+export const GAMES = {tictactoe, fourinarow, morris, matches, pig, ship, liars, mexico, twentyone, armwrestle, drinking, darts};
 
 /** Icons of the games (Font Awesome). */
 export const ICONS = {tictactoe: "fa-hashtag", fourinarow: "fa-circle-dot", morris: "fa-chess-board",
-  matches: "fa-grip-lines-vertical", pig: "fa-dice", ship: "fa-ship", liars: "fa-dice-d6", mexico: "fa-dice-two", twentyone: "fa-clone"};
+  matches: "fa-grip-lines-vertical", pig: "fa-dice", ship: "fa-ship", liars: "fa-dice-d6", mexico: "fa-dice-two", twentyone: "fa-clone",
+  armwrestle: "fa-hand-fist", drinking: "fa-wine-bottle", darts: "fa-bullseye"};
 
 /** The tavern guests: who they are and how well they play. */
 export const GUESTS = {

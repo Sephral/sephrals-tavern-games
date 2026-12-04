@@ -4,6 +4,7 @@
  * Pure: no Foundry, nothing is written. sample-windows.mjs puts them into the windows.
  */
 
+import {guestMod} from "./games/contest.mjs";
 import {GAMES, publicState} from "./games/index.mjs";
 import {handValue} from "./games/twentyone.mjs";
 import {cleanRanking, liveSession, standings} from "./games/ranking.mjs";
@@ -55,13 +56,14 @@ export function sampleSeats(cast, meId) {
  * @param {number} [options.maxSteps]
  * @param {number} [options.seeds]
  * @param {string[]} [options.levels]           How well each seat plays (easy, medium, hard), default medium
+ * @param {object} [options.init]               More options for the game's init (the contests' made-up stats)
  * @returns {{state: object, outcome: object, seed: number, steps: number}}
  */
-export function playUntil(gameId, count, check, {maxSteps = 600, seeds = 600, levels = []} = {}) {
+export function playUntil(gameId, count, check, {maxSteps = 600, seeds = 600, levels = [], init = {}} = {}) {
   const g = GAMES[gameId];
   for ( let seed = 1; seed <= seeds; seed++ ) {
     const rng = seeded(seed);
-    let state = g.init(rng, count, {goal: 50});
+    let state = g.init(rng, count, {goal: 50, ...init});
     for ( let step = 0; step <= maxSteps; step++ ) {
       const outcome = g.outcome(state);
       if ( check(state, outcome, step) ) return {state, outcome, seed, steps: step};
@@ -93,6 +95,12 @@ const SCENES = {
   "liars-lost": {game: "liars", seats: ["me", "tom", "mirela"], find: (s, o) => o.done && (o.winners[0] === 1)},
   "mexico-running": {game: "mexico", seats: ["me", "tom", "jasper"], find: (s, o) => !o.done && s.reveal && !s.announced && (s.turn === 0) && (s.cup?.seat === 0) && (s.phase === "announce") && s.reveal.holds},
   "mexico-won": {game: "mexico", seats: ["me", "mirela", "bertram"], find: (s, o) => o.done && (o.winners[0] === 0)},
+  "armwrestle-running": {game: "armwrestle", seats: ["me", "jasper"], find: (s, o) => !o.done && s.last && (s.turn === 0) && (s.last.step > 0) && (s.marker !== 0)},
+  "armwrestle-won": {game: "armwrestle", seats: ["me", "mirela"], find: (s, o) => o.done && (o.winners[0] === 0) && (s.round > 3)},
+  "drinking-running": {game: "drinking", seats: ["me", "tom", "sam", "bertram"], find: (s, o) => !o.done && s.last && s.last.rows.some(r => r.out) && !s.out[0] && (s.turn === 0)},
+  "drinking-won": {game: "drinking", seats: ["me", "tom", "jasper"], find: (s, o) => o.done && !o.draw && (o.winners[0] === 0)},
+  "darts-running": {game: "darts", seats: ["me", "mirela", "bertram"], find: (s, o) => !o.done && (s.round === 2) && (s.turn === 0) && (s.thrown === 1)},
+  "darts-won": {game: "darts", seats: ["me", "tom", "jasper"], find: (s, o) => o.done && !o.draw && (o.winners[0] === 0) && (s.bulls[0] > 0)},
   "twentyone-running": {game: "twentyone", seats: ["tom", "me", "sam"], find: (s, o) => !o.done && (s.turn === 1) && s.stood[0] && !s.busted[0] && (s.hands[1].length === 2)},
   "twentyone-done": {game: "twentyone", seats: ["me", "tom", "sam"], find: (s, o) => o.done && ["win", "lose", "push"].every(r => s.results.includes(r)) && (s.results[0] === "win")}
 };
@@ -105,8 +113,26 @@ const STAKES = {
   "liars-running": {amount: 20, mode: "chips"},
   "twentyone-running": {amount: 500, mode: "dnd5e"},
   "twentyone-done": {amount: 500, mode: "dnd5e"},
-  "mexico-won": {amount: 15, mode: "chips"}
+  "mexico-won": {amount: 15, mode: "chips"},
+  "drinking-won": {amount: 10, mode: "chips"}
 };
+
+/** The stat each contest shows for the made-up players, and what the players bring. */
+const SAMPLE_STAT = {armwrestle: "athletics", drinking: "conSave", darts: "dexterity"};
+const SAMPLE_BONUS = {me: {bonus: 5, gm: 0}, tom: {bonus: 3, gm: 0}, sam: {bonus: 1, gm: 2}, jo: {bonus: 0, gm: 0}};
+
+/**
+ * The made-up stats of a contest's seats: the players bring a bonus of their characters, the guests their own.
+ * @param {object} scene
+ * @param {Record<string, object>} seats
+ * @returns {{profile: string, mods: object[]}|{}}
+ */
+function sampleMods(scene, seats) {
+  const stat = SAMPLE_STAT[scene.game];
+  if ( !stat ) return {};
+  return {profile: "d20", mods: scene.seats.map(key => (seats[key].kind === "guest" ? guestMod(seats[key].level, "d20")
+    : {...(SAMPLE_BONUS[key] ?? {bonus: 0, gm: 0}), stat}))};
+}
 
 /**
  * The pictures of the cups under which the user sees their own dice: the dice of the user's seat in the full state.
@@ -132,7 +158,7 @@ export function buildTable(id, seats, now = Date.now()) {
   const g = GAMES[scene.game];
   // The players play like beginners, the tavern guests like their own level
   const levels = scene.seats.map(key => (seats[key].kind === "guest" ? seats[key].level : "easy"));
-  const found = playUntil(scene.game, scene.seats.length, scene.find, {levels});
+  const found = playUntil(scene.game, scene.seats.length, scene.find, {levels, init: sampleMods(scene, seats)});
   let state = found.state;
   let outcome = found.outcome;
   let left = null;

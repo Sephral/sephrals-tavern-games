@@ -45,6 +45,30 @@
   </fieldset>
 
   <fieldset>
+    <legend>{{localize "STG.Config.contests"}}</legend>
+    <div class="form-group">
+      <label for="stg-contest-stats">{{localize "STG.SETTINGS.contestStats.name"}}</label>
+      <div class="form-fields">
+        <input type="checkbox" id="stg-contest-stats" name="contestStats" {{#if contestStats}}checked{{/if}}>
+      </div>
+      <p class="hint">{{localize "STG.SETTINGS.contestStats.hint"}}</p>
+    </div>
+    {{#if contestPlayers.length}}
+    <p class="hint">{{localize "STG.Config.contestBonusHint"}}</p>
+    <ul class="stg-bonus-list plain">
+      {{#each contestPlayers}}
+      <li class="form-group">
+        <label for="stg-bonus-{{id}}">{{name}}{{#if character}} <small>{{character}}</small>{{/if}}</label>
+        <div class="form-fields">
+          <input type="number" id="stg-bonus-{{id}}" name="bonus.{{id}}" value="{{bonus}}" min="-10" max="10" step="1">
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+  </fieldset>
+
+  <fieldset>
     <legend>{{localize "STG.Config.stakes"}}</legend>
     <div class="form-group">
       <label for="stg-stakes">{{localize "STG.SETTINGS.stakes.name"}}</label>

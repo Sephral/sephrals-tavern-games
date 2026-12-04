@@ -5,12 +5,12 @@
 Open the tavern from the token controls on the left (mug icon), with the mug below the chat log or with the button of a tavern chat message. Foundry ignores the token controls while no scene is shown, so in theater of the mind the mug in the chat is the way in. It shows while the chat tab is open in the sidebar. The tables are on the left, the chosen table on the right. Everyone sees every table and can watch. The gear in the title bar opens the tavern settings.
 
 * **New table:** pick the game and an opponent. The dialog shows the guide of the chosen game. Against a regular the game starts right away (games for more players with two seats). *Wait for other players* opens the table and posts an invitation in the chat. Whoever clicks *Join* sits down.
-* **More seats:** Pig, liar's dice, Mia and ship, captain and crew take two to four players, twenty-one one to four. The host can invite regulars to free seats (not at twenty-one) and starts the game with *Start*.
+* **More seats:** Pig, liar's dice, Mia, ship, captain and crew and darts take two to four players, the drinking contest two to six, twenty-one one to four. Arm wrestling is for two. The host can invite regulars to free seats (not at twenty-one) and starts the game with *Start*.
 * **Your turn:** the line under the title says whose turn it is. When the tavern is closed and your turn comes, a notification tells you.
 * **Buttons:** the players at a table see the buttons of the game (roll, hold, take, card, bid and so on), greyed out while it is somebody else's turn. Spectators and whoever left the table see the board without buttons.
 * **Play again:** after a game, *Play again* starts a new round with the same seats. In games for two, the other one begins.
 * **Guide:** every game has a short guide in the tongue of old. It shows while a table waits, the scroll next to the game's name shows it during the game.
-* **Leave:** leaving a waiting table frees the seat (the host takes the table away). Leaving a running game loses it. In the games for more players (Pig, liar's dice, Mia, ship, captain and crew, twenty-one) the others play on without whoever left, as long as another player sits at the table or anybody still plays against the house (twenty-one). A regular never plays on alone. *Play again* leaves out whoever left.
+* **Leave:** leaving a waiting table frees the seat (the host takes the table away). Leaving a running game loses it. In the games for more players (Pig, liar's dice, Mia, ship, captain and crew, darts, the drinking contest, twenty-one) the others play on without whoever left, as long as another player sits at the table or anybody still plays against the house (twenty-one). A regular never plays on alone. *Play again* leaves out whoever left.
 * **Take the table away:** the host or the GM removes a table.
 
 ## The suggestion for the break
@@ -36,6 +36,34 @@ The tavern can suggest a game when the table takes a break, so that games get pl
 | Liar's dice | 2 to 4 | Five dice each under a cup, everyone sees only their own. Bid how many dice of one face lie on the whole table, always higher than before (more dice, or as many of a higher face), or call the last bid a lie. The cups are lifted: when the bid holds the caller loses a die, else the bidder. The loser begins the next round. The last one with dice wins. A dimmed box below shows the lifted cups of the round before, with the bid and its face in one sentence. It is marked as the last round and folds to one line once the new round has its first bid, a click opens it again |
 | Mia | 2 to 4 | Two dice under a cup, and a bluff. Whoever is up shakes the dice, looks at them alone and announces a value that beats the announcement before, true or not. Values from low to high: the mixed throws by their higher die (31, 32, 41 up to 65), the pairs (11 to 66), and 21, the Mia, on top. The next player believes it, shakes their own dice and announces something higher, or calls the lie. The cup is lifted: when the dice are worth at least what was announced, the caller loses a life, else the announcer. A real Mia costs the caller two lives. Nothing beats a Mia, so the next player has to call. Three lives each, the loser opens the next round, the last one with lives wins. A dimmed box shows the lifted cup of the round before |
 | Twenty-one | 1 to 4 | Against the house. Aces count 1 or 11, faces 10. The dealer draws to 17. Closer to 21 without going over wins, the same total is a tie |
+| Arm wrestling | 2 | A contest of strength, see [Contests with character stats](#contests-with-character-stats). Both roll every round, the higher total pushes the marker towards the other end of a track of nine places |
+| Drinking contest | 2 to 6 | A contest of toughness. Everyone still at the table rolls every round against a difficulty that rises, two failures and you are out |
+| Darts | 2 to 4 | A contest of aim. Three throws a turn, three rounds, the highest total wins |
+
+## Contests with character stats
+
+Arm wrestling, the drinking contest and darts are contests: what the characters can do decides who wins. Every player rolls for their assigned character (at a table with a stake, for the character who bets), the module reads the stat from the character and shows the formula, for example *d20 + 3 Athletics*, next to each name. The dice are rolled inside the tavern by the active GM's client with Foundry's random numbers, no system roll message goes into the chat for a throw. Only the result of the game does, like at every other game. Nothing is written to a character, and nothing needs to be set up.
+
+* **Arm wrestling** (strength): every round both roll. The higher total pushes the marker towards the other end of the track, a difference of 1 to 3 moves it one step, 4 to 7 two, more three. A great roll adds a step for the winner, a clumsy roll adds one for the other player (never more than four). A tie moves nothing. Whoever pushes the marker four steps wins. After six rounds whoever is ahead wins, a dead heat wrestles on. A round takes two clicks, one for each player.
+* **Drinking contest** (toughness): every round everyone still in rolls, one after another, against a difficulty that rises with the round (9, 11, 13 and so on on a d20). Under it is a failure, two failures and you are under the table. A great roll always holds, a clumsy one always fails. The last one standing wins. If the last ones fall in the same round, the best roll of that round wins, equal rolls are a draw. A line for each round tells in a few words what happened at the table, nothing is written to the characters.
+* **Darts** (aim): three throws a turn, three rounds. Each throw rolls the thrower's aim and the total decides the ring on a board drawn in the window: off the board (up to 6), outer ring 5 points (7 to 11), middle ring 10 (12 to 16), inner ring 20 (17 and more). A great roll hits the bull's eye for 50, a clumsy roll misses the board. Every dart stays on the board in the colour of its thrower. The highest total wins, bull's eyes break a tie, else it is a draw.
+* **The regulars:** they bring a bonus by level, +1 for Old Bertram, +3 for Mirela the Quick and +5 for Jasper One Eye (scaled for other dice).
+* **Stakes and ranking:** the contests can be played for a stake like liar's dice (one pot for the winner, the stakes go back on a draw) and count in the ranking of the evening like every game.
+
+### Where the stats come from
+
+| System | Strength | Toughness | Aim | Dice |
+| --- | --- | --- | --- | --- |
+| D&D 5e (5.3 and 6) | Athletics (`system.skills.ath.total`), else the Strength modifier | Constitution save (`system.abilities.con.save.value`), else the Constitution modifier | Dexterity modifier (`system.abilities.dex.mod`) | d20 |
+| Pathfinder 2e, Starfinder 2e | Athletics (`skills.athletics.mod`), else the Strength modifier | Fortitude (`saves.fortitude.mod`), else the Constitution modifier | Dexterity modifier (`system.abilities.dex.mod`) | d20 |
+| Savage Worlds | The Athletics skill die, else the Strength die | The Vigor die | The Throwing skill die, else the Agility die | The die of the trait plus the wild die, both can ace, the better counts. Characters roll the wild die, a double one is a clumsy roll |
+| Crucible | Athletics (`system.skills.athletics.score`) | Fortitude (the ability bonus of Strength and Wisdom) | The ability bonus of Dexterity | 3d8 |
+| Daggerheart | The Strength trait | The Strength trait | The Finesse trait | 2d12, doubles are a great roll |
+| Any other system | none | none | none | d20 |
+
+The targets are written for a d20 and scaled to the other dice, so a contest is about as hard on 3d8 or a trait die as on a d20. A character the module cannot read (a player without a character, a stat that is missing) rolls plain dice. The stats are read once when the game starts and stay in the table for the game, so a character who changes in the middle of it does not change the rolls. The self test reads the stats of one character of the world (`STG.SELFTEST.Stats` names what it could not read), so a game system update that moves a field shows up there.
+
+**GM bonus:** the tavern settings have a field for every player, a bonus from -10 to 10 that is added to the stat in every contest and shown as *tavern bonus* in the formula. It is the way to give players of any other game system a modifier.
 
 ## The regulars
 
@@ -82,7 +110,9 @@ The gear in the tavern's title bar opens the tavern settings. The GM also finds 
 | Chat messages | Invitations and results, only results, or none |
 | Suggestion for the break | A pause suggests a game to the players (GM, on by default). The button in the tavern always works |
 | Goal in Pig | The score that wins a game of Pig (20 to 100) |
-| Stakes | Tables of twenty-one, liar's dice and Mia can be opened with a stake in play money (GM, off by default). See [Stakes](#stakes) |
+| Contests use character stats | Arm wrestling, the drinking contest and darts roll with the stats of the characters (GM, on by default). Off means plain dice for every player, the regulars keep their bonus. See [Contests with character stats](#contests-with-character-stats) |
+| Bonus per player | A bonus for a player in every contest, shown in the tavern settings (GM, from -10 to 10, none by default) |
+| Stakes | Tables of twenty-one, liar's dice, Mia and the contests can be opened with a stake in play money (GM, off by default). See [Stakes](#stakes) |
 | Money for stakes | The purse of the character where the tavern knows it (D&D 5e, Pathfinder 2e, Crucible), or chips only (GM) |
 | Credit on the evening picture | The small credit line at the bottom of the shared picture of the evening (GM, on by default) |
 | Starting chips | The chips every player begins with when playing for chips (GM, 10 to 10000) |
@@ -91,13 +121,13 @@ The gear in the tavern's title bar opens the tavern settings. The GM also finds 
 
 ## Stakes
 
-Twenty-one, liar's dice and Mia can be played for play money. The GM switches *Stakes* on in the tavern settings, it is off by default and nothing changes at the tables until then. With stakes on, the dialog for a new table has a stake row for these games (empty or 0 plays for honor).
+Twenty-one, liar's dice, Mia and the three contests can be played for play money. The GM switches *Stakes* on in the tavern settings, it is off by default and nothing changes at the tables until then. With stakes on, the dialog for a new table has a stake row for these games (empty or 0 plays for honor).
 
 * **Where the money comes from:** the purse of the character a player bets with. D&D 5e pays from `system.currency` (the smallest coins first, change in gold, silver and copper, platinum and electrum stay), Pathfinder 2e from the coins of the character's inventory, Crucible from `system.currency` (one number, counted in copper). Other systems, and every world where the GM sets *Money for stakes* to chips, play with chips: the tavern keeps a balance per user in a hidden world setting (starting stack in the settings, 100 by default) and writes nothing to character sheets. A stake is typed in gold pieces (decimals allowed, 0.5 is five silver) or in chips.
 * **Who may bet:** the player names the character (their own is taken without asking, a player with several is asked). It must be owned by the player and able to pay. The check runs when the table opens or the player joins, and again when the game starts. Nobody pays when somebody cannot: the start fails with the name of the player who cannot afford it.
 * **When money moves:** the stakes of all players go into escrow when the game starts (at twenty-one: before the deal). The payout happens when the game ends. A rematch takes new stakes. A table taken away in the middle of a game returns the stakes. Only the active GM's client writes money.
 * **Twenty-one:** every player bets against the house. A win pays 1:1, a natural (21 with the first two cards) 3:2 rounded down, a tie returns the stake, a loss goes to the house. A player who leaves the hand loses the stake.
-* **Liar's dice and Mia:** everyone puts the stake into the pot, and so does every regular at the table, whom the house stakes. The winner takes the pot, a regular who wins keeps it for the house. If nobody wins the stakes go back.
+* **Liar's dice, Mia and the contests:** everyone puts the stake into the pot, and so does every regular at the table, whom the house stakes. The winner takes the pot, a regular who wins keeps it for the house. If nobody wins the stakes go back.
 * **On the table:** the stake (at liar's dice the pot too) and the player's own purse show under the line with the turn. The result line says who won or lost how much, or who took the pot. The chat card of the result has the same line.
 
 ## Debug file
@@ -122,7 +152,7 @@ With the GM’s consent only the active GM’s browser counts, and it sends at m
 * how often the ranking of the evening is looked at (once per browser session, never who or what it shows)
 * how often the picture of the evening is copied, saved or posted in the chat (three numbers, never the picture)
 * how often a table is opened with a stake and how often a stake is paid out (two numbers, never an amount)
-* the settings *Chat messages*, *Goal in Pig*, *Suggestion for the break*, *Stakes* and *Money for stakes* (only the chosen option)
+* the settings *Chat messages*, *Goal in Pig*, *Suggestion for the break*, *Stakes*, *Money for stakes* and *Contests use character stats* (only the chosen option)
 * where errors occur in the module code: file, line, error type and whether the error arose in the module itself, in Foundry, in the game system or in another module, never the error message or the name of another module
 
 No names, chat messages, notes, dice results or other content of the world are sent.
@@ -135,6 +165,7 @@ No names, chat messages, notes, dice results or other content of the world are s
 * The tables are kept in a world setting, so everyone sees the same table and a reload changes nothing. The last eight finished tables stay in the list.
 * The dealer's face down card in twenty-one never leaves the GM's client until the players are done. At liar's dice nobody's dice go into the shared tables: every player asks the GM's client for their own dice. At Mia the dice under the cup are the secret: only the player who holds the cup can ask for them, and when the GM reloads, the cup is shaken again (the announcement stays, the dice are new). If the GM reloads, the cups are shaken again and everyone gets new dice for the round. If the GM reloads in the middle of a hand, a new face down card is dealt from the cards nobody has seen.
 * Dice and cards use Foundry's random numbers.
+* The contests keep what each seat brings in the state of the table: `profile` (the dice) and `mods` (per seat `{bonus, gm, stat, die?, wild?, wildDie?}`), chosen when the game starts by `contestMods()` in `scripts/stats.mjs` from the setting, the system adapters and the GM's bonuses (world setting `contestBonuses`, user id to number). The rules are pure files in `scripts/games/` (`contest.mjs` for the dice and the scale, `armwrestle.mjs`, `drinking.mjs`, `darts.mjs`). A system joins with an entry in `ADAPTERS` that reads the three stats of a character.
 * A table with a stake carries `stake: {amount, mode, paid, payout}` in the tables setting. `amount` is in minor units (copper pieces for a purse, single chips otherwise), `mode` is the adapter that was in use (`dnd5e`, `pf2e`, `crucible`, `chips`), `paid` what every seat put into escrow, `payout` what the finished game pays (`pot`, `credits`, `net`, `paid`). The payout is marked as paid before it is credited, so a failing payment is reported to the GM instead of being paid twice. Seats of a stake table carry the `actorId` of the character that bets. The pure rules are in `scripts/games/stakes.mjs`, the system adapters in `scripts/stakes.mjs`. Another game joins the stakes with an entry in `RULES`.
 
 ## API
@@ -146,5 +177,5 @@ No names, chat messages, notes, dice results or other content of the world are s
 ## Limits
 
 * A GM has to be online for the tables.
-* Stakes are for twenty-one, liar's dice and Mia only, and always play money: a game does not move items or real currency beyond the purse of the character.
+* Stakes are for twenty-one, liar's dice, Mia and the contests only, and always play money: a game does not move items or real currency beyond the purse of the character.
 * A world that runs on another game system than D&D 5e, Pathfinder 2e or Crucible plays for chips. Everything else is played for honor and bragging rights.

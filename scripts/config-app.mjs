@@ -28,6 +28,21 @@ export function disabledFromForm(offered) {
   return Object.keys(GAMES).filter(id => !offered?.[id]);
 }
 
+/**
+ * The GM's contest bonuses from the submitted form: whole numbers between -10 and 10, zero is not kept.
+ * @param {Record<string, *>} form   User id -> value
+ * @param {string[]} userIds         The players who may have one
+ * @returns {Record<string, number>}
+ */
+export function bonusesFromForm(form, userIds) {
+  const result = {};
+  for ( const id of userIds ) {
+    const value = Math.round(Number(form?.[id]));
+    if ( Number.isFinite(value) && value ) result[id] = Math.max(-10, Math.min(10, value));
+  }
+  return result;
+}
+
 export class TavernSettings extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** @override */
@@ -62,6 +77,10 @@ export class TavernSettings extends HandlebarsApplicationMixin(ApplicationV2) {
     context.chatCards = ["all", "results", "off"].map(value => ({value, label: t(`STG.SETTINGS.chatCards.${value}`),
       selected: setting("chatCards") === value}));
     context.pigGoal = setting("pigGoal");
+    context.contestStats = setting("contestStats") !== false;
+    const bonuses = setting("contestBonuses") ?? {};
+    context.contestPlayers = game.users.filter(user => !user.isGM).map(user => ({id: user.id, name: user.name,
+      character: user.character?.name ?? "", bonus: Number(bonuses[user.id]) || 0}));
     context.breakOffer = setting("breakOffer") !== false;
     context.stakes = !!setting("stakes");
     context.stakeMoney = ["auto", "chips"].map(value => ({value, label: t(`STG.SETTINGS.stakeMoney.${value}`),
@@ -94,6 +113,11 @@ export class TavernSettings extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       const chipsStart = Number(data.chipsStart);
       if ( Number.isFinite(chipsStart) && (chipsStart !== setting("chipsStart")) ) changes.push(["chipsStart", Math.clamp(chipsStart, 10, 10000)]);
+      if ( typeof data.contestStats === "boolean" && (data.contestStats !== (setting("contestStats") !== false)) ) {
+        changes.push(["contestStats", data.contestStats]);
+      }
+      const next = bonusesFromForm(data.bonus, game.users.filter(user => !user.isGM).map(user => user.id));
+      if ( JSON.stringify(next) !== JSON.stringify(setting("contestBonuses") ?? {}) ) changes.push(["contestBonuses", next]);
       const goal = Number(data.pigGoal);
       if ( Number.isFinite(goal) && (goal !== setting("pigGoal")) ) changes.push(["pigGoal", Math.clamp(goal, 20, 100)]);
     }

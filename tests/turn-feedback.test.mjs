@@ -108,7 +108,8 @@ test("guests: 1.2 seconds per roll at Pig and ship, the other games keep 0.9 sec
   assert.equal(GUEST_DELAY, 900);
   assert.equal(guestDelay("pig"), 1200);
   assert.equal(guestDelay("ship"), 1200);
-  for ( const id of ["tictactoe", "fourinarow", "morris", "matches", "liars", "mexico", "twentyone"] ) assert.equal(guestDelay(id), 900, id);
+  for ( const id of ["tictactoe", "fourinarow", "morris", "matches", "liars", "mexico", "twentyone", "armwrestle", "drinking"] ) assert.equal(guestDelay(id), 900, id);
+  assert.equal(guestDelay("darts"), 750);
 });
 
 /* -------------------------------------------- */
@@ -119,7 +120,7 @@ test("template: only seated players get the game buttons, the box of the last ro
   const hbs = await readFile(path.join(root, "templates/tavern.hbs"), "utf8");
   const lines = hbs.split(/\r?\n/);
   const buttons = lines.map((line, i) => (/class="stg-buttons/.test(line) ? i : -1)).filter(i => i >= 0);
-  assert.equal(buttons.length, 6, "matches, Pig, liar's dice, Mexico, ship and twenty-one");
+  assert.equal(buttons.length, 9, "matches, Pig, liar's dice, Mexico, ship, twenty-one and the three contests");
   for ( const i of buttons ) assert.match(lines[i - 1], /\{\{#if table\.(liars\.|mexico\.)?seated\}\}/, lines[i]);
   assert.match(hbs, /<details class="stg-reveal[^>]*\{\{#if table\.liars\.reveal\.open\}\}open\{\{\/if\}\}>/);
   assert.match(hbs, /<summary>.*table\.liars\.reveal\.label/);

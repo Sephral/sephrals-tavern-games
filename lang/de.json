@@ -44,6 +44,18 @@
       "mexico": {
         "name": "Mäxchen",
         "guide": "Zwei Würfel unter dem Becher und ein Bluff in der Luft. Schüttelt sie, schaut allein darauf und nennet einen Wurf, der höher ist als der zuvor, wahr oder nicht. Gemischte Würfe gelten nach dem höheren Würfel (65 ist der beste davon), Pasche stechen sie (66 ist der beste Pasch), und die 21 ist das Mäxchen, das alles schlägt. Der Nächste glaubt es, schüttelt seine eigenen Würfel und nennet etwas Höheres, oder er ruft \"Lügner!\" Dann wird der Becher gehoben. Ist der Wurf mindestens so viel wert wie genannt, verliert der Zweifler ein Leben, sonst der Schwindler. Ein echtes Mäxchen kostet den Zweifler zwei. Wer verliert, eröffnet die nächste Runde. Jeder beginnt mit drei Leben, und wer zuletzt noch Leben hat, ist Sieger."
+      },
+      "armwrestle": {
+        "name": "Armdrücken",
+        "guide": "Zwei Arme auf dem Tisch und ein Marker dazwischen. In jeder Runde würfeln beide auf ihre Stärke, die höhere Summe drückt den Marker zur anderen Seite, je größer der Unterschied, desto weiter. Ein Glanzwurf bringt einen Schritt extra, ein Patzer kostet einen. Wer den Marker ans Ende drückt, hat gewonnen. Nach sechs Runden gewinnt, wer vorn liegt."
+      },
+      "drinking": {
+        "name": "Wetttrinken",
+        "guide": "Alle am Tisch würfeln in jeder Runde auf ihre Zähigkeit, gegen eine Schwierigkeit, die von Runde zu Runde steigt. Wer sie zweimal verfehlt, rutscht unter den Tisch. Wer zuletzt noch steht, gewinnt. Fallen die Letzten in derselben Runde, gewinnt der beste Wurf dieser Runde."
+      },
+      "darts": {
+        "name": "Darts",
+        "guide": "Drei Würfe pro Zug, drei Runden. Jeder Wurf würfelt auf deine Zielsicherheit, die Summe bestimmt den Ring: daneben, Außenring 5, mittlerer Ring 10, Innenring 20. Ein Glanzwurf trifft das Bullseye für 50. Die höchste Summe gewinnt, bei Gleichstand zählen die Bullseyes."
       }
     },
     "Guest": {
@@ -212,7 +224,9 @@
       "menuHint": "Die Spiele im Angebot, die Chatnachrichten und das Ziel bei Schweinchen in einem Fenster. Das Zahnrad in der Titelleiste der Taverne öffnet es auch.",
       "seatsFixed": "{count} Spieler",
       "seatsRange": "{min} bis {max} Spieler",
-      "stakes": "Einsätze"
+      "stakes": "Einsätze",
+      "contests": "Wettstreite",
+      "contestBonusHint": "Ein Extrabonus für einen Spieler in jedem Wettstreit, auf den Wert seines Charakters aufgeschlagen. Praktisch für Spielsysteme, die die Taverne nicht lesen kann."
     },
     "SETTINGS": {
       "uiLanguage": {
@@ -236,7 +250,7 @@
       },
       "stakes": {
         "name": "Einsätze",
-        "hint": "Erlaubt es, Tische für Einundzwanzig, Lügenwürfel und Mäxchen mit einem Einsatz in Spielgeld zu eröffnen. Standardmäßig aus, an den Tischen ändert sich nichts, bis du es einschaltest."
+        "hint": "Erlaubt es, Tische für Einundzwanzig, Lügenwürfel, Mäxchen und die Wettstreite mit einem Einsatz in Spielgeld zu eröffnen. Standardmäßig aus, an den Tischen ändert sich nichts, bis du es einschaltest."
       },
       "stakeMoney": {
         "name": "Geld für Einsätze",
@@ -251,6 +265,10 @@
       "shareImageCredit": {
         "name": "Hinweis auf dem Abendbild",
         "hint": "Fügt dem Bild des Abends, das Spieler und SL kopieren, speichern oder in den Chat stellen können, die kleine Zeile „made with Sephral’s Tavern Games“ hinzu."
+      },
+      "contestStats": {
+        "name": "Wettstreite nutzen Charakterwerte",
+        "hint": "Armdrücken, Wetttrinken und Darts würfeln mit den Werten des Charakters jedes Spielers: Stärke, Zähigkeit und Zielsicherheit, gelesen aus dem Spielsystem. Aus heißt einfache Würfel für alle Spieler. Die Stammgäste behalten ihren eigenen Bonus."
       }
     },
     "SELFTEST": {
@@ -265,7 +283,8 @@
       "NoGM": "Keine Spielleitung online, die Tische können nicht laufen.",
       "Game": "{game} konnte nicht zu Ende gespielt werden.",
       "Suggest": "Der Vorschlag für die Pause hat kein Spiel gefunden.",
-      "Intro": "Ein Spiel hat keine kurze Einführung."
+      "Intro": "Ein Spiel hat keine kurze Einführung.",
+      "Stats": "Die Wettstreite konnten {stats} des Charakters {name} nicht lesen. Für dieses Spielsystem würfeln sie ohne Werte, bis das Modul aktualisiert ist."
     },
     "NoGames": "Die Taverne bietet gerade keine Spiele an.",
     "DEBUG": {
@@ -286,7 +305,10 @@
       "ship": "Finde eine Sechs, eine Fünf und eine Vier, dann zählt die Fracht der anderen zwei Würfel.",
       "liars": "Biete, wie viele Würfel einer Augenzahl auf dem Tisch liegen, oder nenne das letzte Gebot eine Lüge.",
       "twentyone": "Komm näher an 21 heran als die Wirtin, ohne darüber zu gehen.",
-      "mexico": "Nenne einen höheren Wurf als den letzten, wahr oder nicht, oder nenne den letzten eine Lüge."
+      "mexico": "Nenne einen höheren Wurf als den letzten, wahr oder nicht, oder nenne den letzten eine Lüge.",
+      "armwrestle": "Würfle jede Runde auf deine Stärke. Drück den Marker ans andere Ende, dann gewinnst du.",
+      "drinking": "Würfle jede Runde auf deine Zähigkeit. Wer zweimal scheitert, liegt unterm Tisch. Wer zuletzt steht, gewinnt.",
+      "darts": "Wirf drei Pfeile pro Zug. Je besser dein Wurf, desto näher an der Mitte. Die höchste Summe gewinnt."
     },
     "Offer": {
       "title": "Ein Spiel für die Pause?",
@@ -432,6 +454,76 @@
         "shareCard": "Bild des Abends im Chat",
         "shareWindow": "Fenster zum Teilen des Abends"
       }
+    },
+    "Armwrestle": {
+      "push": "Drücken",
+      "track": "Bahn mit dem Marker",
+      "round": "Runde {round} von {rounds}",
+      "pushed": "{name} gewinnt die Runde und drückt den Marker {count} weiter.",
+      "locked": "Gleichstand, die Hände bewegen sich nicht."
+    },
+    "Drinking": {
+      "drink": "Trinken",
+      "round": "Runde {round}, Schwierigkeit {dc}",
+      "dc": "Runde {round}, Schwierigkeit {dc}",
+      "lines": {
+        "0": "Die erste Runde geht noch leicht runter.",
+        "1": "Die Wirtin sorgt für Nachschub.",
+        "2": "Es wird gesungen, und es wird geschwankt.",
+        "3": "Einer erzählt dieselbe Geschichte zum dritten Mal.",
+        "4": "Der Raum fängt an, sich langsam zu drehen.",
+        "5": "Nur noch die Sturen stehen aufrecht."
+      },
+      "pass": {
+        "0": "{name} kippt es runter, ohne zu blinzeln ({roll}).",
+        "1": "{name} bleibt standfest ({roll}).",
+        "2": "{name} wischt sich den Schaum vom Bart ({roll})."
+      },
+      "fail": {
+        "0": "{name} schwankt und verschüttet die Hälfte ({roll}).",
+        "1": "{name} hickst und verzählt sich ({roll}).",
+        "2": "{name} hält sich am Tisch fest und stöhnt ({roll}).",
+        "3": "{name} wird ein wenig grün um die Nase ({roll})."
+      },
+      "out": {
+        "0": "{name} rutscht langsam unter den Tisch ({roll}).",
+        "1": "{name} schläft in der Suppe ein ({roll}).",
+        "2": "{name} verabschiedet sich mit einem Schnarchen ({roll}).",
+        "3": "{name} singt noch eine Strophe und verstummt ({roll})."
+      }
+    },
+    "Darts": {
+      "throw": "Werfen",
+      "board": "Dartscheibe",
+      "round": "Runde {round} von {rounds}, noch {left} Würfe in diesem Zug",
+      "last": "{name} wirft {roll}: {ring}, {points} Punkte.",
+      "ring": {
+        "miss": "daneben",
+        "outer": "Außenring",
+        "middle": "mittlerer Ring",
+        "inner": "Innenring",
+        "bull": "Bullseye"
+      }
+    },
+    "Contest": {
+      "rolled": "{name} würfelt {roll}",
+      "diceWild": "{dice} + Wilder {wild}",
+      "great": "(Glanzwurf)",
+      "clumsy": "(Patzer)"
+    },
+    "Stat": {
+      "athletics": "Athletik",
+      "conSave": "Konstitution (Rettungswurf)",
+      "constitution": "Konstitution",
+      "strength": "Stärke",
+      "dexterity": "Geschick",
+      "fortitude": "Zähigkeit",
+      "vigor": "Konstitution",
+      "throwing": "Werfen",
+      "agility": "Gewandtheit",
+      "finesse": "Finesse",
+      "regular": "Können des Stammgasts",
+      "tavern": "Bonus der Taverne"
     }
   }
 }

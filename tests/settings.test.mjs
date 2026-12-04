@@ -69,6 +69,9 @@ test("all games on offer by default, the tavern settings are a GM menu", async (
   assert.equal(menus.get("tavernSettings").restricted, true);
   assert.equal(menus.get("tavernSettings").icon, "fa-solid fa-gear");
   const {disabledFromForm} = await import("../scripts/config-app.mjs");
-  assert.deepEqual(disabledFromForm({tictactoe: true, fourinarow: false, matches: true, pig: true}), ["fourinarow", "morris", "ship", "liars", "mexico", "twentyone"]);
-  assert.deepEqual(disabledFromForm(undefined).length, 9);
+  assert.deepEqual(disabledFromForm({tictactoe: true, fourinarow: false, matches: true, pig: true}), ["fourinarow", "morris", "ship", "liars", "mexico", "twentyone", "armwrestle", "drinking", "darts"]);
+  assert.deepEqual(disabledFromForm(undefined).length, 12);
+  const {bonusesFromForm} = await import("../scripts/config-app.mjs");
+  assert.deepEqual(bonusesFromForm({a: "3", b: "0", c: "-20", d: "x", e: 2.6, z: "9"}, ["a", "b", "c", "d", "e"]), {a: 3, c: -10, e: 3});
+  assert.deepEqual(bonusesFromForm(undefined, ["a"]), {});
 });

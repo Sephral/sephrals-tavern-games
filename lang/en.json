@@ -44,6 +44,18 @@
       "mexico": {
         "name": "Mia",
         "guide": "Two dice beneath a cup, and a bluff in the air. Shake them, look upon them alone, and name a throw higher than the one before, true or false. Mixed throws rank by their higher die (65 is the best of them), pairs beat those (66 is the best pair), and 21 is Mia, which beats all. The next player either believes it, shakes their own dice and names something higher, or cries \"Liar!\" Then the cup is lifted. If the throw is worth at least what was named, the doubter loses a life, else the bluffer. A true Mia costs the doubter two. The loser opens the next round. Each begins with three lives, and the last one with lives left is victor."
+      },
+      "armwrestle": {
+        "name": "Arm wrestling",
+        "guide": "Two arms on the table and one marker between them. Each round both of you roll your strength, the higher total pushes the marker towards the other side, the bigger the difference the further. A great roll adds a step, a clumsy one costs one. Push the marker to the far end and the arm is down. After six rounds whoever is ahead wins."
+      },
+      "drinking": {
+        "name": "Drinking contest",
+        "guide": "Everyone at the table rolls their toughness each round, against a difficulty that climbs with every round. Miss it twice and you slide under the table. The last one standing wins. If the last ones fall in the same round, the best roll of that round wins."
+      },
+      "darts": {
+        "name": "Darts",
+        "guide": "Three throws a turn, three rounds. Each throw rolls your aim, and the total decides the ring: off the board, outer ring 5, middle ring 10, inner ring 20. A great roll hits the bull's eye for 50. The highest total wins, bull's eyes break a tie."
       }
     },
     "Guest": {
@@ -212,7 +224,9 @@
       "menuHint": "The games on offer, the chat messages and the goal in Pig in one window. The gear in the tavern's title bar opens it too.",
       "seatsFixed": "{count} players",
       "seatsRange": "{min} to {max} players",
-      "stakes": "Stakes"
+      "stakes": "Stakes",
+      "contests": "Contests",
+      "contestBonusHint": "An extra bonus for a player in every contest, added to the stat of their character. Useful for game systems the tavern cannot read."
     },
     "SETTINGS": {
       "uiLanguage": {
@@ -236,7 +250,7 @@
       },
       "stakes": {
         "name": "Stakes",
-        "hint": "Lets players open tables of twenty-one, liar's dice and Mia with a stake in play money. Off by default, nothing changes at the tables until you switch it on."
+        "hint": "Lets players open tables of twenty-one, liar's dice, Mia and the contests with a stake in play money. Off by default, nothing changes at the tables until you switch it on."
       },
       "stakeMoney": {
         "name": "Money for stakes",
@@ -251,6 +265,10 @@
       "shareImageCredit": {
         "name": "Credit on the evening picture",
         "hint": "Adds the small line \"made with Sephral’s Tavern Games\" to the picture of the evening that players and the GM can copy, save or post."
+      },
+      "contestStats": {
+        "name": "Contests use character stats",
+        "hint": "Arm wrestling, the drinking contest and darts roll with the stats of each player's character: strength, toughness and aim, read from the game system. Off means plain dice for every player. The regulars keep their own bonus."
       }
     },
     "SELFTEST": {
@@ -265,7 +283,8 @@
       "NoGM": "No GM is online, the tables cannot run.",
       "Game": "{game} could not be played to the end.",
       "Suggest": "The suggestion for the break found no game.",
-      "Intro": "A game has no short introduction."
+      "Intro": "A game has no short introduction.",
+      "Stats": "The contests could not read {stats} of the character {name}. They roll plain dice for this game system until the module is updated."
     },
     "NoGames": "The tavern offers no games right now.",
     "DEBUG": {
@@ -286,7 +305,10 @@
       "ship": "Find a six, a five and a four, then keep the cargo of the other two dice.",
       "liars": "Bid how many dice of one face lie on the table, or call the last bid a lie.",
       "twentyone": "Get closer to 21 than the dealer without going over.",
-      "mexico": "Name a throw higher than the last one, true or not, or call the last one a lie."
+      "mexico": "Name a throw higher than the last one, true or not, or call the last one a lie.",
+      "armwrestle": "Roll your strength each round. Push the marker to the far end to win.",
+      "drinking": "Roll your toughness each round. Miss twice and you are under the table. The last one standing wins.",
+      "darts": "Throw three darts each turn. The better the roll, the closer to the middle. The highest total wins."
     },
     "Offer": {
       "title": "A game for the break?",
@@ -432,6 +454,76 @@
         "shareCard": "Picture of the evening in the chat",
         "shareWindow": "Window to share the evening"
       }
+    },
+    "Armwrestle": {
+      "push": "Push",
+      "track": "Track with the marker",
+      "round": "Round {round} of {rounds}",
+      "pushed": "{name} wins the round and pushes the marker {count} on.",
+      "locked": "A dead heat, the hands do not move."
+    },
+    "Drinking": {
+      "drink": "Drink",
+      "round": "Round {round}, difficulty {dc}",
+      "dc": "Round {round}, difficulty {dc}",
+      "lines": {
+        "0": "The first round goes down easy.",
+        "1": "The innkeeper keeps the mugs coming.",
+        "2": "The singing starts, and so does the swaying.",
+        "3": "Someone is telling the same story for the third time.",
+        "4": "The room has started to turn slowly.",
+        "5": "Only the stubborn are still upright."
+      },
+      "pass": {
+        "0": "{name} downs it without blinking ({roll}).",
+        "1": "{name} holds steady ({roll}).",
+        "2": "{name} wipes the foam from the beard ({roll})."
+      },
+      "fail": {
+        "0": "{name} sways and spills half of it ({roll}).",
+        "1": "{name} hiccups and loses count ({roll}).",
+        "2": "{name} grips the table and groans ({roll}).",
+        "3": "{name} turns a little green ({roll})."
+      },
+      "out": {
+        "0": "{name} slides slowly under the table ({roll}).",
+        "1": "{name} falls asleep in the soup ({roll}).",
+        "2": "{name} bows out and starts to snore ({roll}).",
+        "3": "{name} sings one last verse and goes quiet ({roll})."
+      }
+    },
+    "Darts": {
+      "throw": "Throw",
+      "board": "Dart board",
+      "round": "Round {round} of {rounds}, {left} throws left this turn",
+      "last": "{name} throws {roll}: {ring}, {points} points.",
+      "ring": {
+        "miss": "off the board",
+        "outer": "outer ring",
+        "middle": "middle ring",
+        "inner": "inner ring",
+        "bull": "bull's eye"
+      }
+    },
+    "Contest": {
+      "rolled": "{name} rolls {roll}",
+      "diceWild": "{dice} + wild {wild}",
+      "great": "(great)",
+      "clumsy": "(clumsy)"
+    },
+    "Stat": {
+      "athletics": "Athletics",
+      "conSave": "Constitution save",
+      "constitution": "Constitution",
+      "strength": "Strength",
+      "dexterity": "Dexterity",
+      "fortitude": "Fortitude",
+      "vigor": "Vigor",
+      "throwing": "Throwing",
+      "agility": "Agility",
+      "finesse": "Finesse",
+      "regular": "regular's skill",
+      "tavern": "tavern bonus"
     }
   }
 }

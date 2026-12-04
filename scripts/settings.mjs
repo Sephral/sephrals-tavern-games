@@ -21,6 +21,7 @@ export const SETTINGS = {
     all: "STG.SETTINGS.chatCards.all", results: "STG.SETTINGS.chatCards.results", off: "STG.SETTINGS.chatCards.off"}},
   pigGoal: {type: Number, default: 50, range: {min: 20, max: 100, step: 10}},
   breakOffer: {type: Boolean, default: true},
+  contestStats: {type: Boolean, default: true},
   stakes: {type: Boolean, default: false},
   stakeMoney: {type: String, default: "auto", choices: {auto: "STG.SETTINGS.stakeMoney.auto", chips: "STG.SETTINGS.stakeMoney.chips"}},
   shareImageCredit: {type: Boolean, default: true},
@@ -79,6 +80,8 @@ export function registerSettings() {
       syncOffer();
       refreshTavern();
     }});
+  // The GM's extra bonus per player in the contests (user id -> number)
+  game.settings.register(MODULE_ID, "contestBonuses", {scope: "world", config: false, type: Object, default: {}});
   // The chips of every user at the tables that play for chips (user id -> chips)
   game.settings.register(MODULE_ID, "chips", {scope: "world", config: false, type: Object, default: {},
     onChange: () => refreshTavern()});

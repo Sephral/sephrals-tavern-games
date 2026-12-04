@@ -302,6 +302,86 @@
         </div>
         {{/if}}
 
+        {{#if table.arm}}
+        <div class="stg-contest stg-arm">
+          <ol class="stg-formulas plain">
+            {{#each table.arm.seats}}
+            <li class="{{#if isTurn}}turn{{/if}} {{#if winner}}winner{{/if}}"><strong>{{name}}</strong> <span class="stg-formula">{{formula}}</span></li>
+            {{/each}}
+          </ol>
+          <div class="stg-arm-ends"><span>{{table.arm.left}}</span><span>{{table.arm.right}}</span></div>
+          <div class="stg-arm-track" role="img" aria-label="{{localize "STG.Armwrestle.track"}}">
+            {{#each table.arm.cells}}<span class="stg-arm-cell {{#if end}}end{{/if}} {{#if marker}}marker{{/if}}">{{#if marker}}<i class="fa-solid fa-hand-fist" inert></i>{{/if}}</span>{{/each}}
+          </div>
+          <p class="stg-note">{{table.arm.round}}</p>
+          {{#if table.arm.pending}}<p class="stg-note stg-last-turn">{{table.arm.pending}}</p>{{/if}}
+          {{#if table.arm.last}}
+          <div class="stg-contest-last">
+            {{#each table.arm.last.lines}}<p>{{this}}</p>{{/each}}
+            <p><strong>{{table.arm.last.result}}</strong></p>
+          </div>
+          {{/if}}
+          {{#if table.seated}}
+          <div class="stg-buttons">
+            <button type="button" {{#if table.arm.canPush}}data-action="play" data-move="push"{{else}}disabled{{/if}}><i class="fa-solid fa-hand-fist" inert></i> {{localize "STG.Armwrestle.push"}}</button>
+          </div>
+          {{/if}}
+        </div>
+        {{/if}}
+
+        {{#if table.drinking}}
+        <div class="stg-contest stg-drinking">
+          <ol class="stg-formulas plain">
+            {{#each table.drinking.seats}}
+            <li class="{{#if isTurn}}turn{{/if}} {{#if out}}out{{/if}} {{#if winner}}winner{{/if}}">
+              <span class="stg-formula-name"><strong>{{name}}</strong>{{#if winner}} <i class="fa-solid fa-trophy" inert></i>{{/if}}<small class="stg-formula">{{formula}}</small></span>
+              <span class="stg-roll">{{rolled}}</span>
+              <span class="stg-lives stg-mugs">{{#each mugs}}<i class="fa-solid fa-beer-mug-empty {{#unless full}}lost{{/unless}}" inert></i>{{/each}}</span>
+            </li>
+            {{/each}}
+          </ol>
+          {{#if table.drinking.round}}<p class="stg-bid">{{table.drinking.round}}</p>{{/if}}
+          {{#if table.drinking.last}}
+          <div class="stg-contest-last">
+            <p><strong>{{table.drinking.last.title}}</strong> <small>{{table.drinking.last.dc}}</small></p>
+            {{#each table.drinking.last.rows}}<p class="stg-drink-{{kind}}">{{text}}</p>{{/each}}
+          </div>
+          {{/if}}
+          {{#if table.seated}}
+          <div class="stg-buttons">
+            <button type="button" {{#if table.drinking.canDrink}}data-action="play" data-move="drink"{{else}}disabled{{/if}}><i class="fa-solid fa-beer-mug-empty" inert></i> {{localize "STG.Drinking.drink"}}</button>
+          </div>
+          {{/if}}
+        </div>
+        {{/if}}
+
+        {{#if table.darts}}
+        <div class="stg-contest stg-darts">
+          <div class="stg-darts-main">
+            <svg class="stg-dartboard" viewBox="-110 -110 220 220" role="img" aria-label="{{localize "STG.Darts.board"}}">
+              <circle class="ring outer" r="90"/><circle class="ring middle" r="64"/><circle class="ring inner" r="38"/><circle class="ring bull" r="12"/>
+              {{#each table.darts.darts}}<circle class="dart s{{seat}} {{#if hit}}hit{{/if}} {{#if last}}last{{/if}}" cx="{{x}}" cy="{{y}}" r="{{#if last}}4.6{{else}}3.4{{/if}}"/>{{/each}}
+            </svg>
+            <ol class="stg-formulas plain">
+              {{#each table.darts.seats}}
+              <li class="{{#if isTurn}}turn{{/if}} {{#if out}}out{{/if}} {{#if winner}}winner{{/if}}">
+                <span class="stg-formula-name"><span class="stg-dart-key s{{@index}}"></span><strong>{{name}}</strong>{{#if winner}} <i class="fa-solid fa-trophy" inert></i>{{/if}}<small class="stg-formula">{{formula}}</small></span>
+                <span class="stg-roll">{{throws}}</span>
+                <strong class="stg-score">{{score}}</strong>
+              </li>
+              {{/each}}
+            </ol>
+          </div>
+          {{#if table.darts.round}}<p class="stg-note">{{table.darts.round}}</p>{{/if}}
+          {{#if table.darts.last}}<p class="stg-note stg-last-turn">{{table.darts.last}}</p>{{/if}}
+          {{#if table.seated}}
+          <div class="stg-buttons">
+            <button type="button" {{#if table.darts.canThrow}}data-action="play" data-move="throw"{{else}}disabled{{/if}}><i class="fa-solid fa-bullseye" inert></i> {{localize "STG.Darts.throw"}}</button>
+          </div>
+          {{/if}}
+        </div>
+        {{/if}}
+
       </div>
 
       <footer class="stg-actions">

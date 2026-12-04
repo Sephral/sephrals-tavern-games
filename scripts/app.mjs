@@ -8,14 +8,19 @@ const {ApplicationV2, HandlebarsApplicationMixin, DialogV2} = foundry.applicatio
 import {MODULE_ID, TEMPLATES, esc, setting, t} from "./config.mjs";
 import {openSettings} from "./config-app.mjs";
 import {GAMES, GUESTS, ICONS, gameOffered} from "./games/index.mjs";
+import {MAX_ROUNDS as ARM_ROUNDS, TRACK} from "./games/armwrestle.mjs";
+import {modsOf} from "./games/contest.mjs";
+import {ROUNDS as DART_ROUNDS, THROWS, positionOf} from "./games/darts.mjs";
+import {STRIKES} from "./games/drinking.mjs";
 import {COLS, ROWS, winningLine as fourLine} from "./games/fourinarow.mjs";
 import {LIVES, MEXICO, VALUES, rank as mexicoRank} from "./games/mexico.mjs";
 import {POINTS as MORRIS_POINTS} from "./games/morris.mjs";
-import {THROWS, cargo} from "./games/ship.mjs";
+import {THROWS as SHIP_THROWS, cargo} from "./games/ship.mjs";
 import {winningLine as tttLine} from "./games/tictactoe.mjs";
 import {handValue} from "./games/twentyone.mjs";
 import {parseStake, potOf, stakeGame} from "./games/stakes.mjs";
 import {request} from "./net.mjs";
+import {formulaParts} from "./stats.mjs";
 import {openShareWindow} from "./share-actions.mjs";
 import {adapterOf, balanceOf, candidateActors, formatMoney, moneyAdapter} from "./stakes.mjs";
 import {OFFER_MINUTES, needsIntro} from "./suggest-rules.mjs";
@@ -216,6 +221,44 @@ export function newTableForm({offered, stakes, adapter, actors, own, balance}) {
     showStake();
   };
   return {content, render, stakeGames};
+}
+
+/** The minus sign of a formula. */
+const MINUS = "\u2212";
+
+/** How many different lines the drinking contest says in a round, and how it says that someone holds, fails or falls. */
+const DRINK_LINES = 6;
+const DRINK_VARIANTS = {pass: 3, fail: 4, out: 4};
+
+/**
+ * What a seat rolls as a formula: "d20 + 3 Athletics", plus the extra the GM gave the player.
+ * @param {string} profile
+ * @param {object} mod
+ * @returns {string}
+ */
+export function formulaText(profile, mod) {
+  const p = formulaParts(profile, mod);
+  let text = p.wild ? t("STG.Contest.diceWild", {dice: p.dice, wild: p.wild}) : p.dice;
+  if ( p.stat || p.bonus ) text += ` ${p.bonus < 0 ? MINUS : "+"} ${Math.abs(p.bonus)}${p.stat ? ` ${t(`STG.Stat.${p.stat}`)}` : ""}`;
+  if ( p.gm ) text += ` ${p.gm < 0 ? MINUS : "+"} ${Math.abs(p.gm)} ${t("STG.Stat.tavern")}`;
+  return text;
+}
+
+/**
+ * A roll as the players read it: the dice, the bonus and the total, and whether it was great or clumsy.
+ * @param {{parts: {rolls: number[]}[], raw: number, bonus: number, total: number, crit: boolean, fumble: boolean}} roll
+ * @returns {string}
+ */
+export function rollText(roll) {
+  const detail = roll.parts.map(part => part.rolls.join(" + ")).join(" / ");
+  const multi = (roll.parts.length > 1) || (roll.parts[0].rolls.length > 1);
+  const pieces = [roll.parts.length > 1 ? `${roll.raw} (${detail})` : detail];
+  if ( roll.bonus ) pieces.push(`${roll.bonus < 0 ? MINUS : "+"} ${Math.abs(roll.bonus)}`);
+  let text = pieces.join(" ");
+  if ( roll.bonus || multi ) text += ` = ${roll.total}`;
+  if ( roll.crit ) text += ` ${t("STG.Contest.great")}`;
+  else if ( roll.fumble ) text += ` ${t("STG.Contest.clumsy")}`;
+  return text;
 }
 
 /**
@@ -505,6 +548,9 @@ export class Tavern extends HandlebarsApplicationMixin(ApplicationV2) {
       case "liars": return {liars: this.#liarsView(table, myTurn, me)};
       case "mexico": return {mexico: this.#mexicoView(table, myTurn, me)};
       case "ship": return {ship: this.#shipView(table, myTurn, me)};
+      case "armwrestle": return {arm: this.#armView(table, myTurn, me)};
+      case "drinking": return {drinking: this.#drinkingView(table, myTurn, me)};
+      case "darts": return {darts: this.#dartsView(table, myTurn, me)};
     }
     return {};
   }
@@ -687,7 +733,7 @@ export class Tavern extends HandlebarsApplicationMixin(ApplicationV2) {
       crew: [["ship", "fa-ship"], ["captain", "fa-user-tie"], ["crew", "fa-people-group"]].map(([key, icon], k) => ({
         icon, label: t(`STG.Ship.${key}`), aboard: s[key], face: DICE[6 - k]})),
       dice: s.dice.map(n => ({icon: DICE[n]})),
-      throwsLeft: t("STG.Ship.throws", {count: THROWS - s.throws}),
+      throwsLeft: t("STG.Ship.throws", {count: SHIP_THROWS - s.throws}),
       cargo: s.crew ? t("STG.Ship.cargo", {value: cargo(s)}) : t("STG.Ship.noCrew"),
       scores: table.seats.map((seat, i) => ({name: seatName(seat), score: s.scores[i], played: s.scores[i] !== null,
         isTurn: s.turn === i, left: !!seat.left, winner: !!table.result?.winners?.includes(i)})),
@@ -709,6 +755,96 @@ export class Tavern extends HandlebarsApplicationMixin(ApplicationV2) {
     const crew = last.crew ?? (last.score > 0);
     if ( !crew ) return this.#say(table, last.seat, me, "STG.Ship.lastEmpty");
     return this.#say(table, last.seat, me, "STG.Ship.last", {score: last.score, dice: (last.dice ?? []).join(" + ") || last.score});
+  }
+
+  /**
+   * The people at a contest with what each rolls.
+   * @param {object} table
+   * @param {number} me
+   * @returns {{name: string, formula: string, isTurn: boolean, isMe: boolean, out: boolean}[]}
+   */
+  #contestSeats(table, me) {
+    const s = table.state;
+    const mods = modsOf(s, table.seats.length);
+    const playing = table.status === "playing";
+    return table.seats.map((seat, i) => ({name: seatName(seat), formula: formulaText(s.profile, mods[i]), isMe: i === me,
+      isTurn: playing && (s.turn === i), out: !!s.out?.[i] || !!seat.left, winner: !!table.result?.winners?.includes(i)}));
+  }
+
+  /**
+   * Arm wrestling: the track with the marker, what both rolled last and the push button.
+   * @param {object} table
+   * @param {boolean} myTurn
+   * @param {number} me
+   * @returns {object}
+   */
+  #armView(table, myTurn, me) {
+    const s = table.state;
+    const names = table.seats.map(seatName);
+    const rolled = (seat, roll) => t("STG.Contest.rolled", {name: names[seat], roll: rollText(roll)});
+    const view = {
+      seats: this.#contestSeats(table, me), left: names[0], right: names[1],
+      cells: Array.from({length: (TRACK * 2) + 1}, (_, k) => ({marker: k === (TRACK + s.marker), end: (k === 0) || (k === (TRACK * 2))})),
+      round: t("STG.Armwrestle.round", {round: Math.min(s.round, ARM_ROUNDS), rounds: ARM_ROUNDS}),
+      pending: s.pending ? rolled(0, s.pending) : "", canPush: myTurn, last: null
+    };
+    if ( s.last ) {
+      view.last = {lines: s.last.rolls.map((roll, i) => rolled(i, roll)),
+        result: s.last.step ? t("STG.Armwrestle.pushed", {name: names[s.last.winner], count: s.last.step}) : t("STG.Armwrestle.locked")};
+    }
+    return view;
+  }
+
+  /**
+   * The drinking contest: who is still standing with how many strikes left, the difficulty of the round and a line
+   * about the round settled last.
+   * @param {object} table
+   * @param {boolean} myTurn
+   * @param {number} me
+   * @returns {object}
+   */
+  #drinkingView(table, myTurn, me) {
+    const s = table.state;
+    const names = table.seats.map(seatName);
+    const view = {
+      seats: this.#contestSeats(table, me).map((seat, i) => ({...seat, mugs: Array.from({length: STRIKES}, (_, k) => ({full: k < (STRIKES - s.strikes[i])})),
+        rolled: s.rolled[i] ? rollText(s.rolled[i]) : ""})),
+      round: table.status === "done" ? "" : t("STG.Drinking.round", {round: s.round, dc: s.dc}), canDrink: myTurn, last: null
+    };
+    if ( s.last ) {
+      const index = s.last.round - 1;
+      view.last = {title: t(`STG.Drinking.lines.${index % DRINK_LINES}`), dc: t("STG.Drinking.dc", {round: s.last.round, dc: s.last.dc}),
+        rows: s.last.rows.map(row => {
+          const kind = row.out ? "out" : (row.pass ? "pass" : "fail");
+          const variant = (row.seat + index) % DRINK_VARIANTS[kind];
+          return {kind, text: t(`STG.Drinking.${kind}.${variant}`, {name: names[row.seat], roll: rollText(row.roll)})};
+        })};
+    }
+    return view;
+  }
+
+  /**
+   * Darts: the board with every dart that stuck, the points of the seats and the last throw.
+   * @param {object} table
+   * @param {boolean} myTurn
+   * @param {number} me
+   * @returns {object}
+   */
+  #dartsView(table, myTurn, me) {
+    const s = table.state;
+    const names = table.seats.map(seatName);
+    const darts = s.throws.flatMap((list, seat) => list.map((throwRecord, k) => ({...positionOf(throwRecord), seat, hit: throwRecord.points > 0,
+      last: !!s.last && (s.last.seat === seat) && (k === list.length - 1)})));
+    const view = {
+      seats: this.#contestSeats(table, me).map((seat, i) => ({...seat, score: s.scores[i], throws: s.throws[i].map(x => x.points).join(" · ")})),
+      darts,
+      round: table.status === "done" ? "" : t("STG.Darts.round", {round: Math.min(s.round, DART_ROUNDS), rounds: DART_ROUNDS, left: THROWS - s.thrown}),
+      canThrow: myTurn, last: ""
+    };
+    if ( s.last ) {
+      view.last = t("STG.Darts.last", {name: names[s.last.seat], roll: rollText(s.last), ring: t(`STG.Darts.ring.${s.last.ring}`), points: s.last.points});
+    }
+    return view;
   }
 
   /* -------------------------------------------- */

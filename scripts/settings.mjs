@@ -6,6 +6,7 @@
 import {MODULE_ID, t} from "./config.mjs";
 import {refreshTavern} from "./app.mjs";
 import {syncOffer} from "./offer-app.mjs";
+import {updateMarkers} from "./marker.mjs";
 import {FOLLOW_FOUNDRY, applyModuleLanguage} from "./language.mjs";
 import {runSelfTest} from "./selftest.mjs";
 import {TavernSettings} from "./config-app.mjs";
@@ -21,6 +22,7 @@ export const SETTINGS = {
     all: "STG.SETTINGS.chatCards.all", results: "STG.SETTINGS.chatCards.results", off: "STG.SETTINGS.chatCards.off"}},
   pigGoal: {type: Number, default: 50, range: {min: 20, max: 100, step: 10}},
   breakOffer: {type: Boolean, default: true},
+  cheers: {type: Boolean, default: true, onChange: () => refreshTavern()},
   contestStats: {type: Boolean, default: true},
   stakes: {type: Boolean, default: false},
   stakeMoney: {type: String, default: "auto", choices: {auto: "STG.SETTINGS.stakeMoney.auto", chips: "STG.SETTINGS.stakeMoney.chips"}},
@@ -79,6 +81,13 @@ export function registerSettings() {
     onChange: () => {
       syncOffer();
       refreshTavern();
+    }});
+  // The tavern kept open until the session starts (GM switch): {id, at} or empty; closes when the game is resumed
+  game.settings.register(MODULE_ID, "lobby", {scope: "world", config: false, type: Object, default: {},
+    onChange: () => {
+      syncOffer();
+      refreshTavern();
+      updateMarkers();
     }});
   // The GM's extra bonus per player in the contests (user id -> number)
   game.settings.register(MODULE_ID, "contestBonuses", {scope: "world", config: false, type: Object, default: {}});

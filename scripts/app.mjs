@@ -23,9 +23,12 @@ import {request} from "./net.mjs";
 import {formulaParts} from "./stats.mjs";
 import {openShareWindow} from "./share-actions.mjs";
 import {adapterOf, balanceOf, candidateActors, formatMoney, moneyAdapter} from "./stakes.mjs";
-import {OFFER_MINUTES, needsIntro} from "./suggest-rules.mjs";
-import {RANKING_FEATURES, currentOffer, eveningRows, resultText, seatName, tables, titleOfUser} from "./tables.mjs";
+import {OFFER_MINUTES, cleanLobby, needsIntro} from "./suggest-rules.mjs";
+import {GAME_FEATURES, RANKING_FEATURES, STAKE_FEATURES, currentOffer, eveningRows, resultText, seatName, tables, titleOfUser} from "./tables.mjs";
 import {countFeature, markUsed} from "./usage.mjs";
+import {renderTip, tipUsed} from "./tips.mjs";
+import {BUBBLE_MS, CHEERS, CHEER_GAP} from "./spectator-rules.mjs";
+import {announce, bubblesOf, cheersOn, hello, onWatchChange, sendCheer, watcherNames} from "./watch.mjs";
 
 export {ICONS};
 
@@ -69,6 +72,11 @@ export const LIVE_DATA = {
   eveningRows: () => eveningRows(),
   titleOf: userId => titleOfUser(userId),
   offer: () => currentOffer(),
+  lobby: () => cleanLobby(setting("lobby")),
+  watchers: tableId => watcherNames(tableId),
+  bubbles: tableId => bubblesOf(tableId),
+  cheersOn: () => cheersOn(),
+  paused: () => !!game.paused,
   balance: (adapter, seat) => balanceOf(adapter, seat),
   intro: () => needsIntro(game.user.id, setting("introduced") ?? []),
   noGM: () => !game.users.activeGM
@@ -256,8 +264,9 @@ export function rollText(roll) {
   if ( roll.bonus ) pieces.push(`${roll.bonus < 0 ? MINUS : "+"} ${Math.abs(roll.bonus)}`);
   let text = pieces.join(" ");
   if ( roll.bonus || multi ) text += ` = ${roll.total}`;
-  if ( roll.crit ) text += ` ${t("STG.Contest.great")}`;
-  else if ( roll.fumble ) text += ` ${t("STG.Contest.clumsy")}`;
+  // Appended as ", great roll": the roll often stands in parentheses already
+  if ( roll.crit ) text += t("STG.Contest.great");
+  else if ( roll.fumble ) text += t("STG.Contest.clumsy");
   return text;
 }
 
@@ -295,6 +304,8 @@ export class Tavern extends HandlebarsApplicationMixin(ApplicationV2) {
       openSettings: () => openSettings(),
       offerNow: Tavern.#onOfferNow,
       offerEnd: Tavern.#onOfferEnd,
+      toggleLobby: Tavern.#onToggleLobby,
+      cheer: Tavern.#onCheer,
       toggleGuide: Tavern.#onToggleGuide,
       morrisPick: Tavern.#onMorrisPick,
       liarsBid: Tavern.#onLiarsBid,
@@ -331,6 +342,15 @@ export class Tavern extends HandlebarsApplicationMixin(ApplicationV2) {
   /** The user opened or closed the box of the last round at liar's dice: {key, open}. */
   revealToggle = null;
 
+  /** Until when the cheer buttons rest after a cheer (the pause between two cheers). */
+  #cheerUntil = 0;
+
+  /** What the user chose in the controls of the board: {key: "tableId:updated", values}. */
+  #formKeep = null;
+
+  /** Whether the window asked the others who watches what. */
+  #greeted = false;
+
   /** @override */
   get title() {
     return t("STG.Title");
@@ -365,11 +385,93 @@ export class Tavern extends HandlebarsApplicationMixin(ApplicationV2) {
       gear.setAttribute("aria-label", t("STG.Config.open"));
     }
     this.#peekDice();
+    this.#drawBubbles();
+    this.#keepFormValues();
+    if ( !this.isSample ) {
+      this.#syncWatching();
+      renderTip(this.element.querySelector(".window-content"), MODULE_ID, {app: this});
+      this.#noteUsedFeatures();
+    }
     // The box of the last round at liar's dice remembers whether the user opened or closed it
     const details = this.element.querySelector("details.stg-reveal");
     details?.querySelector("summary")?.addEventListener("click", () => {
       this.revealToggle = {key: details.dataset.key, open: !details.open};
     });
+  }
+
+  /**
+   * Tell the others which table this user watches: the one shown, when it is running and the user does not sit there.
+   */
+  #syncWatching() {
+    if ( !this.#greeted ) {
+      this.#greeted = true;
+      hello();
+    }
+    const table = tables().find(x => x.id === this.tableId);
+    const seat = table?.seats.find(s => s.userId === game.user.id);
+    announce((table && (table.status === "playing") && (!seat || seat.left)) ? table.id : null);
+  }
+
+  /** The cheers of the last seconds as bubbles on the felt, still moving where they were before a redraw. */
+  #drawBubbles() {
+    // Next to the audience, where nothing else sits: one bubble at a time, a new cheer replaces the one before
+    const slot = this.element.querySelector(".stg-audience-cheer");
+    if ( !slot || !this.tableId ) return;
+    slot.replaceChildren();
+    const bubble = this.data.bubbles(this.tableId).at(-1);
+    if ( !bubble ) return;
+    slot.setAttribute("aria-live", "polite");
+    const item = document.createElement("span");
+    item.className = "stg-bubble";
+    if ( bubble.still ) item.classList.add("still");
+    else {
+      item.style.animationDuration = `${BUBBLE_MS}ms`;
+      item.style.animationDelay = `-${Math.min(bubble.elapsed, BUBBLE_MS)}ms`;
+    }
+    const icon = document.createElement("i");
+    icon.className = `fa-solid ${bubble.icon}`;
+    icon.setAttribute("inert", "");
+    item.append(icon, ` ${bubble.text}`);
+    slot.append(item);
+  }
+
+  /**
+   * What the user chose in the controls of the board (the bid at liar's dice and Mia) stays when the window is drawn
+   * again for another reason, such as a watcher who arrives. A move at the table changes `updated` and so starts anew.
+   */
+  #keepFormValues() {
+    const board = this.element.querySelector(".stg-board");
+    const table = tables().find(x => x.id === this.tableId);
+    if ( !board || !table ) return;
+    const keep = (this.#formKeep?.key === `${table.id}:${table.updated}`) ? this.#formKeep : (this.#formKeep = {key: `${table.id}:${table.updated}`, values: {}});
+    for ( const [name, value] of Object.entries(keep.values) ) {
+      const control = board.querySelector(`select[name="${name}"], input[name="${name}"]`);
+      if ( control && ((control.tagName !== "SELECT") || [...control.options].some(o => o.value === value)) ) control.value = value;
+    }
+    board.addEventListener("change", event => {
+      const name = event.target?.name;
+      if ( name ) keep.values[name] = event.target.value;
+    });
+  }
+
+  /** Draw the bubbles again without redrawing the window (what a player types stays). */
+  redrawBubbles() {
+    if ( this.rendered ) this.#drawBubbles();
+  }
+
+  /** @override */
+  async _onClose(options) {
+    if ( !this.isSample ) announce(null);
+    return super._onClose(options);
+  }
+
+  /** Features this user has now used, so their tips stop coming: a game of Mia, the ranking. */
+  #noteUsedFeatures() {
+    const mine = tables().filter(table => table.seats.some(seat => (seat.userId === game.user.id) && !seat.left));
+    for ( const table of mine ) {
+      if ( GAME_FEATURES[table.game] && (table.status !== "open") ) tipUsed(MODULE_ID, GAME_FEATURES[table.game]);
+      if ( table.stake ) tipUsed(MODULE_ID, STAKE_FEATURES.table);
+    }
   }
 
   /**
@@ -410,6 +512,9 @@ export class Tavern extends HandlebarsApplicationMixin(ApplicationV2) {
     const offer = this.data.offer();
     const running = offer && ((Date.now() - offer.at) < (OFFER_MINUTES * 60 * 1000));
     context.offer = running ? {text: t("STG.Offer.active", {game: t(`STG.Game.${offer.game}.name`)})} : null;
+    // The GM's switch for the tavern before the session; it only works while the game is paused
+    const lobby = this.data.lobby();
+    context.lobby = {on: !!lobby, permanent: lobby?.mode === "permanent", paused: this.data.paused()};
     // The ranking of the evening
     const rows = this.data.eveningRows();
     context.ranking = {rows: rows.slice(0, 8), empty: !rows.length, isGM: game.user.isGM, more: Math.max(0, rows.length - 8)};
@@ -417,11 +522,17 @@ export class Tavern extends HandlebarsApplicationMixin(ApplicationV2) {
       rankingCounted = true;
       countFeature(MODULE_ID, RANKING_FEATURES.viewed);
     }
-    context.tables = list.map(table => ({
-      id: table.id, icon: ICONS[table.game], game: t(`STG.Game.${table.game}.name`),
-      players: table.seats.map(seatName).join(", "), status: t(`STG.Status.${table.status}`),
-      statusClass: table.status, selected: table.id === this.tableId, mine: mine(table)
-    }));
+    context.tables = list.map(table => {
+      const sitting = table.seats.some(seat => (seat.userId === game.user.id) && !seat.left);
+      const count = this.data.watchers(table.id).length;
+      const canWatch = (table.status === "playing") && !sitting;
+      return {
+        id: table.id, icon: ICONS[table.game], game: t(`STG.Game.${table.game}.name`),
+        players: table.seats.map(seatName).join(", "), status: t(`STG.Status.${table.status}`),
+        statusClass: table.status, selected: table.id === this.tableId, mine: mine(table),
+        watch: (canWatch || count) ? {label: canWatch ? t("STG.Watch.list") : "", count} : null
+      };
+    });
     const table = list.find(x => x.id === this.tableId);
     if ( table ) context.table = this.#tableView(table);
     return context;
@@ -466,6 +577,15 @@ export class Tavern extends HandlebarsApplicationMixin(ApplicationV2) {
         const have = this.data.balance(adapter, table.seats[me]);
         if ( have !== null ) view.stake.mine = t(adapter.purse ? "STG.Stake.purse" : "STG.Stake.chipsOwn", {amount: money(have)});
       }
+    }
+    // Who does not sit at a running table watches: a short line, the audience and the cheers
+    view.watching = playing && ((me < 0) || left);
+    view.playing = playing;
+    const audience = this.data.watchers(table.id);
+    view.audience = audience.length ? t("STG.Watch.audience", {names: audience.join(", ")}) : "";
+    if ( view.watching && this.data.cheersOn() ) {
+      view.cheers = Object.entries(CHEERS).map(([id, icon]) => ({id, icon, label: t(`STG.Cheer.${id}.name`)}));
+      view.cheersWait = Date.now() < this.#cheerUntil;
     }
     // What the user may do at this table
     const free = g.seats.max - table.seats.length;
@@ -836,7 +956,10 @@ export class Tavern extends HandlebarsApplicationMixin(ApplicationV2) {
     const darts = s.throws.flatMap((list, seat) => list.map((throwRecord, k) => ({...positionOf(throwRecord), seat, hit: throwRecord.points > 0,
       last: !!s.last && (s.last.seat === seat) && (k === list.length - 1)})));
     const view = {
-      seats: this.#contestSeats(table, me).map((seat, i) => ({...seat, score: s.scores[i], throws: s.throws[i].map(x => x.points).join(" · ")})),
+      seats: this.#contestSeats(table, me).map((seat, i) => ({...seat, score: s.scores[i], throws: s.throws[i].map(x => x.points).join(" · "),
+        // One group per round of three, so a round never breaks over two lines
+        rounds: s.throws[i].reduce((groups, x, k) => { if ( k % 3 === 0 ) groups.push([]); groups.at(-1).push(x.points); return groups; }, [])
+          .map(group => group.join(" · "))})),
       darts,
       round: table.status === "done" ? "" : t("STG.Darts.round", {round: Math.min(s.round, DART_ROUNDS), rounds: DART_ROUNDS, left: THROWS - s.thrown}),
       canThrow: myTurn, last: ""
@@ -945,7 +1068,24 @@ export class Tavern extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** @this {Tavern} */
   static async #onOfferNow() {
+    tipUsed(MODULE_ID, "breakOffer");
     if ( report(await request("suggest")) ) ui.notifications.info(t("STG.Offer.sent"));
+  }
+
+  /** @this {Tavern} */
+  static async #onToggleLobby(event, target) {
+    const on = !this.data.lobby();
+    const mode = (target.dataset.mode === "permanent") ? "permanent" : "session";
+    if ( on ) tipUsed(MODULE_ID, "lobbyOpen");
+    report(await request("lobby", {on, mode}));
+  }
+
+  /** @this {Tavern} */
+  static #onCheer(event, target) {
+    if ( !this.tableId || !sendCheer(this.tableId, target.dataset.cheer) ) return;
+    this.#cheerUntil = Date.now() + CHEER_GAP;
+    this.render();
+    setTimeout(() => { if ( this.rendered ) this.render(); }, CHEER_GAP + 60);
   }
 
   /** @this {Tavern} */
@@ -1009,5 +1149,7 @@ export class Tavern extends HandlebarsApplicationMixin(ApplicationV2) {
     report(await request("close", {tableId: Tavern.#table(target)}));
   }
 }
+
+onWatchChange(refreshTavern, () => foundry.applications.instances.get(Tavern.DEFAULT_OPTIONS.id)?.redrawBubbles());
 
 export const __test__ = {cardView, MODULE_ID};

@@ -9,7 +9,7 @@ import {GAMES, GUESTS, gameOffered, game as rules, publicState} from "./games/in
 import {cleanRanking, liveSession, newEvening, recordGame, standings, titleFor} from "./games/ranking.mjs";
 import {hasEscrow, settleStake, stakeGame, validStake} from "./games/stakes.mjs";
 import {adapterOf, checkSeat, chargeSeats, creditSeats, formatMoney, moneyAdapter} from "./stakes.mjs";
-import {cleanOffer, newcomersOf, offerAllowed, pickGame} from "./suggest-rules.mjs";
+import {OFFER_MINUTES, arrivalAllowed, cleanLobby, endsWithPause, cleanOffer, newcomersOf, offerAllowed, pickGame} from "./suggest-rules.mjs";
 import {CONTESTS, contestMods} from "./stats.mjs";
 import {countFeature} from "./usage.mjs";
 
@@ -29,6 +29,10 @@ export const RANKING_FEATURES = {viewed: "rankingViewed"};
 
 /** Usage counters of the break suggestion. */
 export const OFFER_FEATURES = {offer: "breakOffer", join: "breakJoin"};
+
+/** Usage counters of the tavern before the session: the GM opens it, a player arrives at the paused game and gets a
+ * suggestion, a player goes to the tavern from the note. */
+export const LOBBY_FEATURES = {open: "lobbyOpen", arrival: "breakArrival", join: "lobbyJoin", permanent: "lobbyPermanent"};
 
 /** Pause before a tavern guest moves, so everyone can follow. A game may set its own (guestDelay). */
 const GUEST_DELAY = 900;
@@ -594,15 +598,45 @@ async function makeOffer() {
   return offer;
 }
 
+/** Players who already had their turn for a suggestion at the paused game (active GM, until the game is resumed). */
+const arrived = new Set();
+
 /**
- * Hook "pauseGame": a pause brings the suggestion for the break, if the GM did not turn it off.
+ * Hook "pauseGame": a pause brings the suggestion for the break, if the GM did not turn it off. Resuming the game
+ * closes the open tavern before the session and starts the arrivals anew.
  * @param {boolean} paused
  */
 export function offerOnPause(paused) {
   if ( !game.user.isActiveGM ) return;
-  const online = game.users.filter(u => u.active && !u.isGM).length;
-  if ( !offerAllowed({enabled: setting("breakOffer") !== false, paused: !!paused, now: Date.now(), lastAt: lastOfferAt, online}) ) return;
+  if ( !paused ) {
+    arrived.clear();
+    if ( endsWithPause(cleanLobby(setting("lobby"))) ) game.settings.set(MODULE_ID, "lobby", {});
+    return;
+  }
+  const players = game.users.filter(u => u.active && !u.isGM);
+  for ( const user of players ) arrived.add(user.id);
+  if ( !offerAllowed({enabled: setting("breakOffer") !== false, paused: !!paused, now: Date.now(), lastAt: lastOfferAt, online: players.length}) ) return;
   queue = queue.then(() => makeOffer()).catch(err => console.warn(`${MODULE_ID} | No suggestion for the break`, err));
+}
+
+/**
+ * Hook "userConnected": a player who arrives while the game is paused and a GM is online gets the suggestion for
+ * the break, like a pause brings it. Once per player until the game is resumed, and not while one is running.
+ * @param {User} user
+ * @param {boolean} connected
+ */
+export function offerOnArrival(user, connected) {
+  if ( !connected || !game.user.isActiveGM ) return;
+  const offer = currentOffer();
+  const running = !!offer && ((Date.now() - offer.at) < (OFFER_MINUTES * 60 * 1000));
+  if ( !arrivalAllowed({enabled: setting("breakOffer") !== false, paused: game.paused, isPlayer: !user.isGM,
+    arrived: arrived.has(user.id), running, now: Date.now(), lastAt: lastOfferAt}) ) {
+    if ( !user.isGM && game.paused ) arrived.add(user.id);
+    return;
+  }
+  arrived.add(user.id);
+  queue = queue.then(() => makeOffer()).then(() => countFeature(MODULE_ID, LOBBY_FEATURES.arrival))
+    .catch(err => console.warn(`${MODULE_ID} | No suggestion for the arrival`, err));
 }
 
 const ACTIONS = {
@@ -631,6 +665,15 @@ const ACTIONS = {
   async newEvening(payload, user) {
     if ( !user.isGM ) return fail("STG.Error.notGM");
     await game.settings.set(MODULE_ID, "ranking", newEvening(setting("ranking")));
+    return ok();
+  },
+
+  /** GM: open or close the tavern. Until the session starts the players get a quiet note while the game is paused, permanently the tavern shows its open sign. */
+  async lobby({on, mode}, user) {
+    if ( !user.isGM ) return fail("STG.Error.notGM");
+    const permanent = mode === "permanent";
+    if ( on ) countFeature(MODULE_ID, permanent ? LOBBY_FEATURES.permanent : LOBBY_FEATURES.open);
+    await game.settings.set(MODULE_ID, "lobby", on ? {id: foundry.utils.randomID(), at: Date.now(), mode: permanent ? "permanent" : "session"} : {});
     return ok();
   },
 

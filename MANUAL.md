@@ -23,6 +23,25 @@ The tavern can suggest a game when the table takes a break, so that games get pl
 * **One click:** the first click opens a table and sits the player down. Alone at the tavern the regular Old Bertram sits down too and the game starts at once. With company the table waits, the window of the others says who already sits there, and their click sits them down: a game for two then starts, a game for more players waits for the host to press *Start*. No invitation appears in the chat, the suggestion is the invitation.
 * **The first game of a newcomer:** whoever has not finished a game in this world yet sees two lines above the board (how a turn works, and how the game is won). They end with the first finished game of that player and do not come back.
 
+## The tavern before the session
+
+Players who wait for the GM can already sit down in the tavern.
+
+* **Arriving at a paused game:** a player who connects while the game is paused and a GM is online gets the same suggestion as a pause brings. A player gets it once until the game is resumed, nobody gets a second one while one runs (they see the running one), and the ten minute pause between suggestions holds. It follows the setting *Suggestion for the break*: off means no suggestion, also for arrivals. After *Not now* or joining, a reload does not bring it back (kept in the browser session).
+* **The GM's switch:** under *Suggest a game* in the tavern the GM chooses how to open it (GM only). *Open the tavern until the session starts* works while the game is paused. It shows every connected player, and every player who joins later, a small note with *To the tavern* and *Not now*. The note closes for everyone when the GM resumes the game or clicks *Close it*, and ends by itself after eight hours. It stays away for a player who sits at a table, waved it away, or sees a suggestion at that moment. The switch does not depend on the setting *Suggestion for the break*.
+* **Open for good:** *Open the tavern for good* keeps it open for the players until the GM clicks *Close the tavern*, also while the game runs, after a resume and in later sessions (no eight hour end). A GM has to be online. The players see a small lit dot and the tooltip *Tavern open* on the tavern's buttons (the tool in the token controls and the button in the chat controls) and get the note once per browser session, at the first login or when the GM opens it. Without a GM online there is no dot and the tavern window shows its note that no GM is online. The state is stored in the world setting `lobby` as `{id, at, mode}` (`session` or `permanent`, older entries count as `session`).
+* **Tips:** the tavern window shows a quiet *Did you know?* line with one tip about a feature this browser has not used yet (the setting *Show tips* of the module turns it off).
+
+## Watching
+
+Everybody can watch a running table, and the tavern says so.
+
+* **In the list:** a running table shows an eye and *Watch* to everyone who does not sit there, and the number of watchers.
+* **Watcher view:** whoever does not sit at a running table sees the line *You are watching.* with three cheer buttons, and under the seats the line *Spectators: Anna, Ben*, also for the players at the table. Hidden things stay hidden: the dice under the cups at liar's dice and Mia and the dealer's second card at twenty-one are never in the stored table and only the GM's client answers a player who sits there (checked in the live suite).
+* **Presence:** which table each user watches is not written to the world. Every client announces it over the module socket, repeats it every 15 seconds, says goodbye when it stops or goes offline, and a new window asks everybody with a hello. Entries older than 45 seconds are dropped (`scripts/watch.mjs`, pure rules in `scripts/spectator-rules.mjs`).
+* **Cheers:** *Applause*, *Wow* and *Cheers* show a short bubble on the felt for about three seconds for everyone who views that table, no chat message. One cheer per user every four seconds, checked on the receiving side too, and only a watcher of a running table counts. The GM setting *Spectators may cheer* (on by default) switches the buttons off.
+* **Invitation:** while the game is paused, a GM is online and *Suggestion for the break* is on, a player who sits nowhere gets a quiet note when a table with players starts: *Anna and Ben are playing Pig.* with *Watch* and *Not now*. Once per table and player (remembered for the browser session), never while the suggestion or the note of the open tavern shows.
+
 ## The games
 
 | Game | Players | Rules |
@@ -109,6 +128,7 @@ The gear in the tavern's title bar opens the tavern settings. The GM also finds 
 | Module language | Follow Foundry, German or English, for you |
 | Chat messages | Invitations and results, only results, or none |
 | Suggestion for the break | A pause suggests a game to the players (GM, on by default). The button in the tavern always works |
+| Spectators may cheer | Watchers of a running table may send applause, wow or a toast (GM, on by default) |
 | Goal in Pig | The score that wins a game of Pig (20 to 100) |
 | Contests use character stats | Arm wrestling, the drinking contest and darts roll with the stats of the characters (GM, on by default). Off means plain dice for every player, the regulars keep their bonus. See [Contests with character stats](#contests-with-character-stats) |
 | Bonus per player | A bonus for a player in every contest, shown in the tavern settings (GM, from -10 to 10, none by default) |
@@ -149,10 +169,11 @@ With the GM’s consent only the active GM’s browser counts, and it sends at m
 * on how many of the last 30 days the module was used
 * how often each game is started (one number per game)
 * how often the GM makes a suggestion for the break and how often a player takes one up
+* how often the GM opens the tavern before the session (`lobbyOpen`), how often an arrival brings a suggestion (`breakArrival`) and how often a player goes to the tavern from the note (`lobbyJoin`), how often the GM opens it for good (`lobbyPermanent`), how often a user starts to watch a table (`spectateStart`), a cheer is sent (`cheerSent`), the invitation to watch is shown (`watchOfferShown`) and taken up (`watchOfferJoin`)
 * how often the ranking of the evening is looked at (once per browser session, never who or what it shows)
 * how often the picture of the evening is copied, saved or posted in the chat (three numbers, never the picture)
 * how often a table is opened with a stake and how often a stake is paid out (two numbers, never an amount)
-* the settings *Chat messages*, *Goal in Pig*, *Suggestion for the break*, *Stakes*, *Money for stakes* and *Contests use character stats* (only the chosen option)
+* the settings *Chat messages*, *Goal in Pig*, *Suggestion for the break*, *Spectators may cheer*, *Stakes*, *Money for stakes* and *Contests use character stats* (only the chosen option)
 * where errors occur in the module code: file, line, error type and whether the error arose in the module itself, in Foundry, in the game system or in another module, never the error message or the name of another module
 
 No names, chat messages, notes, dice results or other content of the world are sent.
@@ -161,7 +182,7 @@ No names, chat messages, notes, dice results or other content of the world are s
 
 * The active GM's client runs every table. Players send their moves over the module socket. The server names the sender, so nobody can move for somebody else.
 * The games switched off are kept in a world setting, so a game of a later version is on offer at once.
-* The suggestion (`offer`), the number of games started per game (`played`), the players who finished their first game (`introduced`) and the ranking of the evening (`ranking`, see [The ranking of the evening](#the-ranking-of-the-evening)) are world settings written by the active GM's client.
+* The suggestion (`offer`), the number of games started per game (`played`), the players who finished their first game (`introduced`) the tavern kept open until the session starts (`lobby`) and the ranking of the evening (`ranking`, see [The ranking of the evening](#the-ranking-of-the-evening)) are world settings written by the active GM's client.
 * The tables are kept in a world setting, so everyone sees the same table and a reload changes nothing. The last eight finished tables stay in the list.
 * The dealer's face down card in twenty-one never leaves the GM's client until the players are done. At liar's dice nobody's dice go into the shared tables: every player asks the GM's client for their own dice. At Mia the dice under the cup are the secret: only the player who holds the cup can ask for them, and when the GM reloads, the cup is shaken again (the announcement stays, the dice are new). If the GM reloads, the cups are shaken again and everyone gets new dice for the round. If the GM reloads in the middle of a hand, a new face down card is dealt from the cards nobody has seen.
 * Dice and cards use Foundry's random numbers.
@@ -170,9 +191,9 @@ No names, chat messages, notes, dice results or other content of the world are s
 
 ## API
 
-`game.modules.get("sephrals-tavern-games").api` offers `open({tableId})`, `settings()` (the tavern settings), `request(action, payload)` with the actions `create`, `join`, `addGuest`, `start`, `move`, `rematch`, `leave`, `close` and, for the suggestion for the break, `suggestJoin` and `suggest` and `suggestEnd` (GM), `suggest()` and `endSuggestion()` as shortcuts for the GM, `offer()` (the suggestion running now), `tables()`, `chips(userId)` and (GM) `setChips(userId, amount)` for the chips, the `games` and `guests`, the GM requests `postRanking` and `newEvening` for the ranking, `runSelfTest()` and `saveDebugFile()` (see [Debug file](#debug-file)).
+`game.modules.get("sephrals-tavern-games").api` offers `open({tableId})`, `settings()` (the tavern settings), `request(action, payload)` with the actions `create`, `join`, `addGuest`, `start`, `move`, `rematch`, `leave`, `close` and, for the suggestion for the break, `suggestJoin` and `suggest` and `suggestEnd` and `lobby` (GM, payload `{on, mode}`), `suggest()` and `endSuggestion()` as shortcuts for the GM, `offer()` (the suggestion running now), `tables()`, `chips(userId)` and (GM) `setChips(userId, amount)` for the chips, the `games` and `guests`, the GM requests `postRanking` and `newEvening` for the ranking, `runSelfTest()` and `saveDebugFile()` (see [Debug file](#debug-file)).
 
-`samples()` lists sample windows with made up players and tables (every game running and finished, the suggestion for the break, the questions, chat cards and the picture of the evening) for translators and testing. They are built in memory from the game rules in `scripts/games/` (`scripts/sample-tables.mjs`, `scripts/sample-windows.mjs`), save nothing and send nothing over the socket.
+`samples()` lists sample windows with made up players and tables (every game running and finished, the suggestion for the break, the open tavern note, the tips, the questions, chat cards and the picture of the evening) for translators and testing. They are built in memory from the game rules in `scripts/games/` (`scripts/sample-tables.mjs`, `scripts/sample-windows.mjs`), save nothing and send nothing over the socket.
 
 ## Limits
 

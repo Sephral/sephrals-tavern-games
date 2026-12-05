@@ -99,3 +99,74 @@ export function newcomersOf(table, introduced) {
   return table.seats.filter(seat => (seat.kind === "user") && seat.userId && needsIntro(seat.userId, introduced))
     .map(seat => seat.userId);
 }
+
+/** Hours after which an open tavern before the session ends by itself, in case nobody closed it. */
+export const LOBBY_HOURS = 8;
+
+/** The two ways to keep the tavern open: until the session starts, or for good until the GM closes it. */
+export const LOBBY_MODES = ["session", "permanent"];
+
+/**
+ * The open tavern as stored, checked. Stored as it was before the mode existed means until the session starts.
+ * @param {*} value
+ * @returns {{id: string, at: number, mode: "session"|"permanent"}|null}
+ */
+export function cleanLobby(value) {
+  if ( !value || (typeof value !== "object") || (typeof value.id !== "string") || !value.id ) return null;
+  return {id: value.id, at: Number(value.at) || 0, mode: (value.mode === "permanent") ? "permanent" : "session"};
+}
+
+/**
+ * Is the tavern open for the players now? Until the session starts: while the GM switched it on, the game is still
+ * paused and the switch is not older than a long evening. Permanent: as long as the GM does not close it, paused or
+ * not, but only while a GM is online.
+ * @param {{id: string, at: number, mode?: string}|null} lobby
+ * @param {object} options
+ * @param {boolean} options.paused
+ * @param {number} options.now
+ * @param {boolean} [options.gmOnline]
+ * @param {number} [options.hours]
+ * @returns {boolean}
+ */
+export function lobbyIsOpen(lobby, {paused, now, gmOnline = true, hours = LOBBY_HOURS}) {
+  if ( !lobby ) return false;
+  if ( lobby.mode === "permanent" ) return !!gmOnline;
+  return !!paused && ((now - lobby.at) < (hours * 60 * 60 * 1000));
+}
+
+/**
+ * Does the tavern show its open sign at the buttons? Only the permanent mode does, and only while a GM is online.
+ * @param {{id: string, mode?: string}|null} lobby
+ * @param {boolean} gmOnline
+ * @returns {boolean}
+ */
+export function openSign(lobby, gmOnline) {
+  return !!lobby && (lobby.mode === "permanent") && !!gmOnline;
+}
+
+/**
+ * Does the end of a pause close the open tavern? Only the one until the session starts.
+ * @param {{mode?: string}|null} lobby
+ * @returns {boolean}
+ */
+export function endsWithPause(lobby) {
+  return !!lobby && (lobby.mode !== "permanent");
+}
+
+/**
+ * May a player who arrives at a paused game bring a suggestion? Once per player until the game is resumed, never while
+ * a suggestion is still running (the player sees that one), and with the same pause between suggestions as a pause.
+ * @param {object} options
+ * @param {boolean} options.enabled       The GM did not turn the suggestions off
+ * @param {boolean} options.paused
+ * @param {boolean} options.isPlayer      The one who arrived is no GM
+ * @param {boolean} options.arrived       This player already had their turn since the pause
+ * @param {boolean} options.running       A suggestion is still on the screens
+ * @param {number} options.now
+ * @param {number|null} options.lastAt
+ * @returns {boolean}
+ */
+export function arrivalAllowed({enabled, paused, isPlayer, arrived, running, now, lastAt}) {
+  if ( !isPlayer || arrived || running ) return false;
+  return offerAllowed({enabled, paused, now, lastAt, online: 1});
+}

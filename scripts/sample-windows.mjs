@@ -5,7 +5,8 @@
 
 import {MODULE_ID, esc, t} from "./config.mjs";
 import {LIVE_DATA, Tavern, addGuestContent, newTableForm, stakeChoiceContent} from "./app.mjs";
-import {BreakOffer} from "./offer-app.mjs";
+import {BreakOffer, LobbyNote, WatchNote} from "./offer-app.mjs";
+import {CHEERS} from "./spectator-rules.mjs";
 import {GAMES} from "./games/index.mjs";
 import {cleanRanking, titleFor} from "./games/ranking.mjs";
 import {adapterOf} from "./stakes.mjs";
@@ -13,6 +14,7 @@ import {currentShareModel, shareDialogOptions, shareMessageHtml} from "./share-a
 import {renderShareImage} from "./share-image.mjs";
 import {OPEN_ID, SCENE_IDS, buildOpenTable, buildRanking, buildTable, sampleSeats} from "./sample-tables.mjs";
 import {inviteCardHtml, rankingCardHtml, resultCardHtml, eveningRows} from "./tables.mjs";
+import {tipListHtml} from "./tips.mjs";
 import {markSample, openSampleChat, openSampleHtml, sampleActions, sampleBlocked, sampleCast, sampleId} from "./samples.mjs";
 
 /** Actions of the tavern window that only look: choose a table, show the guide, pick a man, open the settings. */
@@ -43,7 +45,7 @@ function sceneTable(id) {
  * @param {object} options
  * @returns {object}
  */
-function sampleData({tables, ranking = true, offer = null, noGM = false, intro = false}) {
+function sampleData({tables, ranking = true, offer = null, lobby = null, noGM = false, intro = false, audience = [], audienceAt = null, bubbles = []}) {
   const w = sampleWorld();
   const now = Date.now();
   const stored = ranking ? w.ranking : null;
@@ -53,6 +55,11 @@ function sampleData({tables, ranking = true, offer = null, noGM = false, intro =
     eveningRows: () => (stored ? eveningRows(now, stored) : []),
     titleOf: userId => t(`STG.Rank.tier.${titleFor(cleanRanking(w.ranking).all[userId]?.wins ?? 0)}`),
     offer: () => offer,
+    lobby: () => lobby,
+    watchers: tableId => ((!audienceAt || (tableId === audienceAt)) ? audience : []),
+    bubbles: () => bubbles,
+    cheersOn: () => true,
+    paused: () => true,
     balance: (adapter, seat) => (adapter.purse ? (seat.sampleBalance ?? null) : 85),
     intro: () => intro,
     noGM: () => noGM
@@ -107,6 +114,24 @@ function openGmOffer() {
   return openTavernSample("gm-offer", {data: sampleData({tables: [table, w.open], offer}), tableId: table.id});
 }
 
+function openGmLobby(mode = "session") {
+  const w = sampleWorld();
+  const {table} = sceneTable("pig-running");
+  const key = (mode === "permanent") ? "gm-lobby-permanent" : "gm-lobby";
+  return openTavernSample(key, {data: sampleData({tables: [table, w.open], lobby: {id: "sample-lobby", at: Date.now(), mode}}), tableId: table.id});
+}
+
+/** The tavern as a watcher sees a running table: not seated, with an audience and a cheer bubble. */
+function openWatching() {
+  const w = sampleWorld();
+  const {table} = sceneTable("pig-running");
+  const seen = {...table, seats: table.seats.map(seat => ((seat.userId === game.user.id) ? {...seat, userId: "sample-other"} : seat))};
+  const audience = [t("STG.Sample.Audience.anna"), t("STG.Sample.Audience.ben")];
+  const bubbles = [{id: "sample-bubble", icon: CHEERS.applause, still: true, elapsed: 0,
+    text: t("STG.Cheer.applause.bubble", {name: audience[0]})}];
+  return openTavernSample("watching", {data: sampleData({tables: [seen, w.open], audience, audienceAt: seen.id, bubbles}), tableId: seen.id});
+}
+
 function openEmpty() {
   return openTavernSample("empty", {data: sampleData({tables: [], ranking: false})});
 }
@@ -126,6 +151,41 @@ class SampleOffer extends BreakOffer {
   snapshot() {
     return this.shown;
   }
+}
+
+class SampleLobby extends LobbyNote {
+  constructor(key) {
+    super({id: sampleId(MODULE_ID, key), actions: sampleActions(LobbyNote, [])});
+    markSample(this);
+  }
+}
+
+async function openLobby(key) {
+  const app = new SampleLobby(key);
+  await foundry.applications.instances.get(app.id)?.close({animate: false}).catch(() => {});
+  await app.render({force: true});
+  return app;
+}
+
+class SampleWatch extends WatchNote {
+  constructor(key, table) {
+    super({id: sampleId(MODULE_ID, key), actions: sampleActions(WatchNote, [])});
+    this.shown = {table};
+    markSample(this);
+  }
+
+  /** @override */
+  snapshot() {
+    return this.shown;
+  }
+}
+
+async function openWatchNote(key) {
+  const {table} = sceneTable("fourinarow-running");
+  const app = new SampleWatch(key, table);
+  await foundry.applications.instances.get(app.id)?.close({animate: false}).catch(() => {});
+  await app.render({force: true});
+  return app;
 }
 
 async function openOffer(key, snapshot) {
@@ -283,7 +343,17 @@ export function sampleWindows() {
     {id: "waiting", group: tavern, label: label("waiting"), open: openWaiting},
     {id: "no-gm", group: tavern, label: label("noGM"), open: openNoGM},
     {id: "gm-offer", group: tavern, label: label("gmOffer"), open: openGmOffer},
+    {id: "watching", group: tavern, label: label("watching"), open: openWatching},
+    {id: "watch-note", group: offerGroup, label: label("watchNote"), open: () => openWatchNote("watch-note")},
+    {id: "gm-lobby", group: tavern, label: label("gmLobby"), open: () => openGmLobby()},
+    {id: "gm-lobby-permanent", group: tavern, label: label("gmLobbyPermanent"), open: () => openGmLobby("permanent")},
     {id: "empty", group: tavern, label: label("empty"), open: openEmpty},
+    {id: "lobby-note", group: offerGroup, label: label("lobbyNote"), open: () => openLobby("lobby-note")},
+    {id: "tips", group: tavern, label: t("STG.Tips.sample"), open: () => openSampleHtml({moduleId: MODULE_ID, id: "tips", title: t("STG.Tips.sample"), body: () => {
+      const element = document.createElement("div");
+      element.innerHTML = tipListHtml(MODULE_ID);
+      return element;
+    }, width: 520})},
     {id: "offer-waiting", group: offerGroup, label: label("offerWaiting"), open: () => openOffer("offer-waiting",
       {offer: {id: "sample-offer", game: open.game, at: Date.now(), tableId: open.id}, table: open, alone: false})},
     {id: "offer-alone", group: offerGroup, label: label("offerAlone"), open: () => openOffer("offer-alone",

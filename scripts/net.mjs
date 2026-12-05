@@ -11,12 +11,17 @@ const waiting = new Map();
 /** The GM's handler of requests. */
 let handler = null;
 
+/** The handler of broadcasts from other clients (watching and cheers). */
+let broadcast = null;
+
 /**
  * Install the socket listener. Call once in "ready".
  * @param {(action: string, payload: object, user: User) => Promise<object>} handle
+ * @param {(message: object, sender: User) => void} [onBroadcast]   Messages of the types watch, hello and cheer
  */
-export function registerSocket(handle) {
+export function registerSocket(handle, onBroadcast = null) {
   handler = handle;
+  broadcast = onBroadcast;
   game.socket.on(SOCKET, (message, senderId) => onMessage(message ?? {}, game.users.get(senderId)));
 }
 
@@ -32,6 +37,7 @@ async function onMessage(message, sender) {
     const result = await handler(message.action, message.payload ?? {}, sender);
     game.socket.emit(SOCKET, {type: "reply", id: message.id, result}, {recipients: [sender.id]});
   }
+  else if ( ["watch", "hello", "cheer"].includes(message.type) ) broadcast?.(message, sender);
   else if ( (message.type === "reply") && sender.isGM ) {
     const resolve = waiting.get(message.id);
     if ( !resolve ) return;

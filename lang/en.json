@@ -269,6 +269,10 @@
       "contestStats": {
         "name": "Contests use character stats",
         "hint": "Arm wrestling, the drinking contest and darts roll with the stats of each player's character: strength, toughness and aim, read from the game system. Off means plain dice for every player. The regulars keep their own bonus."
+      },
+      "cheers": {
+        "name": "Spectators may cheer",
+        "hint": "Spectators of a running table can react with applause, wow or a toast. Everybody at the table sees a short bubble, nothing goes to the chat."
       }
     },
     "SELFTEST": {
@@ -436,10 +440,15 @@
         "waiting": "Table waiting for players",
         "noGM": "No GM online",
         "gmOffer": "GM with a running suggestion",
+        "gmLobby": "GM with the tavern open before the session",
+        "gmLobbyPermanent": "GM with the tavern open for good",
         "empty": "No tables yet",
         "offerWaiting": "Suggestion with players waiting",
         "offerAlone": "Suggestion for a player alone",
         "offerPlain": "Suggestion",
+        "lobbyNote": "Open tavern before the session",
+        "watching": "Watching with an audience",
+        "watchNote": "Note about a running table",
         "newTable": "New table",
         "addGuest": "Invite a guest",
         "joinStake": "Join a table with a stake",
@@ -453,6 +462,10 @@
         "rankingCard": "Ranking of the evening",
         "shareCard": "Picture of the evening in the chat",
         "shareWindow": "Window to share the evening"
+      },
+      "Audience": {
+        "anna": "Anna",
+        "ben": "Ben"
       }
     },
     "Armwrestle": {
@@ -508,8 +521,8 @@
     "Contest": {
       "rolled": "{name} rolls {roll}",
       "diceWild": "{dice} + wild {wild}",
-      "great": "(great)",
-      "clumsy": "(clumsy)"
+      "great": ", great roll",
+      "clumsy": ", clumsy roll"
     },
     "Stat": {
       "athletics": "Athletics",
@@ -524,6 +537,53 @@
       "finesse": "Finesse",
       "regular": "regular's skill",
       "tavern": "tavern bonus"
+    },
+    "Tips": {
+      "lobby": "Open the tavern until the session starts or for good, and your players see they can already sit down and play.",
+      "offer": "\"Suggest a game\" shows your players one game for the break. A pause does it by itself.",
+      "mia": "Try Mia: roll under the cup, name a higher throw than the last one, true or not, or call it a lie.",
+      "stakes": "You can play for stakes: the GM switches them on in the settings, then you name one at a new table.",
+      "share": "The share button above the ranking turns the evening into a picture to save or post to the chat.",
+      "sample": "Did you know? Tips",
+      "watch": "You can watch any running table and cheer along with applause, wow or a toast."
+    },
+    "Lobby": {
+      "title": "Tavern open",
+      "lead": "The tavern is open.",
+      "note": "Play a game while you wait for the session to start.",
+      "open": "To the tavern",
+      "switch": "Open until the session",
+      "switchHint": "Players waiting for you get a quiet note that the tavern is open. It closes when you resume the game.",
+      "state": "Tavern open until the session starts",
+      "close": "Close the tavern",
+      "permanent": "Open for good",
+      "permanentHint": "The tavern stays open for the players until you close it, also while the game runs and in later sessions. Players see an open sign at the tavern buttons. A GM has to be online.",
+      "statePermanent": "Tavern open for good",
+      "markerTip": "Tavern open"
+    },
+    "Watch": {
+      "list": "Watch",
+      "count": "Spectators",
+      "banner": "You are watching.",
+      "audience": "Spectators: {names}",
+      "noteTitle": "A game is on",
+      "noteLead": "{names} are playing {game}.",
+      "noteLeadOne": "{names} is playing {game}.",
+      "watchButton": "Watch"
+    },
+    "Cheer": {
+      "applause": {
+        "name": "Applause",
+        "bubble": "{name} applauds"
+      },
+      "awe": {
+        "name": "Wow",
+        "bubble": "{name} is amazed"
+      },
+      "toast": {
+        "name": "Cheers",
+        "bubble": "{name} raises a mug"
+      }
     }
   }
 }

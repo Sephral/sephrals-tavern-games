@@ -9,6 +9,7 @@ import {cleanRanking, liveSession} from "./games/ranking.mjs";
 import {renderShareImage, shareImageFileName, shareModel} from "./share-image.mjs";
 import {eveningRows} from "./tables.mjs";
 import {countFeature} from "./usage.mjs";
+import {tipUsed} from "./tips.mjs";
 
 /** Usage counters of the picture of the evening. */
 export const SHARE_FEATURES = {copied: "shareImageCopied", saved: "shareImageSaved", posted: "shareImagePosted"};
@@ -63,6 +64,7 @@ export async function saveEveningImage(model) {
   try {
     download(await renderShareImage(model), shareImageFileName(model.title));
     countFeature(MODULE_ID, SHARE_FEATURES.saved);
+    tipUsed(MODULE_ID, SHARE_FEATURES.saved);
     notify("info", "STG.Share.saved");
     return "saved";
   } catch (error) {
@@ -85,6 +87,7 @@ export async function copyEveningImage(model) {
     try {
       await navigator.clipboard.write([new ClipboardItem({"image/png": drawing})]);
       countFeature(MODULE_ID, SHARE_FEATURES.copied);
+      tipUsed(MODULE_ID, SHARE_FEATURES.saved);
       notify("info", "STG.Share.copied");
       return "copied";
     } catch (error) {
@@ -94,6 +97,7 @@ export async function copyEveningImage(model) {
   try {
     download(await drawing, shareImageFileName(model.title));
     countFeature(MODULE_ID, SHARE_FEATURES.saved);
+    tipUsed(MODULE_ID, SHARE_FEATURES.saved);
     notify("warn", "STG.Share.copyFallback");
     return "saved";
   } catch (error) {
@@ -179,6 +183,7 @@ export async function postEveningImage(model) {
       flags: {[MODULE_ID]: {card: "shareImage"}}
     });
     countFeature(MODULE_ID, SHARE_FEATURES.posted);
+    tipUsed(MODULE_ID, SHARE_FEATURES.saved);
     notify("info", "STG.Share.posted");
     return message;
   } catch (error) {

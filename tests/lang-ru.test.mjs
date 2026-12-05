@@ -37,9 +37,9 @@ test("Russian has no key that English lacks", () => {
   assert.deepEqual(keysOf(ru).filter(key => !known.has(key)), []);
 });
 
-test("keys not yet translated are only the share window, the sample window labels and the contests", () => {
+test("keys not yet translated are only the share window, the sample window labels, the contests, the tips, the open tavern and watching", () => {
   const missing = keysOf(en).filter(key => get(ru, key) === undefined);
-  assert.ok(missing.every(key => /^STG.(Share.|Sample.|SETTINGS.shareImageCredit.|SETTINGS.contestStats.|Game.(armwrestle|drinking|darts).|Intro.(armwrestle|drinking|darts)$|Armwrestle.|Drinking.|Darts.|Contest.|Stat.|Config.contest|SELFTEST.Stats$)/.test(key)), missing.join(", "));
+  assert.ok(missing.every(key => /^STG.(Share.|Sample.|SETTINGS.shareImageCredit.|SETTINGS.contestStats.|Game.(armwrestle|drinking|darts).|Intro.(armwrestle|drinking|darts)$|Armwrestle.|Drinking.|Darts.|Contest.|Stat.|Config.contest|SELFTEST.Stats$|Tips.|Lobby.|Watch.|Cheer.|SETTINGS.cheers.)/.test(key)), missing.join(", "));
 });
 
 test("placeholders match between English and Russian", () => {

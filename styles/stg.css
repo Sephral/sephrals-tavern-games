@@ -1,12 +1,19 @@
 /* Sephral’s Tavern Games */
 
 .stg-tavern .window-content {
+  display: flex;
+  flex-direction: column;
   padding: 0;
+}
+
+.stg-tavern .window-content > .sephral-tip {
+  flex: none;
+  margin: 6px 8px 0;
 }
 
 .stg-tavern .stg-body {
   display: flex;
-  height: 100%;
+  flex: 1;
   min-height: 0;
 }
 
@@ -219,8 +226,9 @@
   flex: 1;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   min-height: 0;
+  overflow-y: auto;
   gap: 10px;
 }
 
@@ -1177,6 +1185,19 @@
   opacity: 0.75;
 }
 
+/* The tavern title stands under the name in every row, so a long title never breaks in the middle of the line */
+.stg-tavern .stg-ranking .stg-rank-name {
+  min-width: 0;
+}
+
+.stg-tavern .stg-ranking .stg-rank-name strong,
+.stg-tavern .stg-ranking .stg-rank-name .stg-rank {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .stg-tavern .stg-rank-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -1367,6 +1388,23 @@
   text-align: right;
 }
 
+/* Darts: the formula always under the name, the throws in groups of one round that never break */
+.stg-tavern .stg-darts .stg-formula {
+  flex-basis: 100%;
+  margin-left: 0;
+}
+
+.stg-tavern .stg-dart-rounds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 12px;
+}
+
+.stg-tavern .stg-dart-rounds > span {
+  white-space: nowrap;
+}
+
 .stg-tavern .stg-contest-last {
   width: 100%;
   padding: 6px 10px;
@@ -1498,4 +1536,141 @@
 .stg-settings .stg-bonus-list {
   margin: 0;
   padding: 0;
+}
+
+.stg-offer.stg-lobby .stg-offer-lead {
+  font-size: var(--font-size-14, 14px);
+}
+
+.stg-tavern .stg-offer-bar button {
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Watching: the eye in the list, the line for who does not sit at the table, the audience and the cheers */
+.stg-tavern .stg-felt {
+  position: relative;
+}
+
+.stg-tavern .stg-entry-text small.stg-entry-watch {
+  color: #9cc9ee;
+  opacity: 1;
+}
+
+.stg-tavern .stg-watch-count {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: rgb(156 201 238 / 0.22);
+  text-align: center;
+}
+
+.stg-tavern .stg-watchbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-left: 3px solid #7fb6e0;
+  border-radius: 4px;
+  background: rgb(127 182 224 / 0.15);
+  font-size: var(--font-size-13, 13px);
+}
+
+.stg-tavern .stg-watchbar-text {
+  font-weight: 700;
+}
+
+.stg-tavern .stg-cheers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stg-tavern .stg-cheers button {
+  height: 26px;
+  line-height: 24px;
+}
+
+.stg-tavern .stg-cheers button:disabled {
+  opacity: 0.45;
+}
+
+.stg-tavern .stg-audience {
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 24px;
+  margin: 2px 0 0;
+  color: #9cc9ee;
+  font-size: var(--font-size-12, 12px);
+}
+
+.stg-tavern .stg-audience-names {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stg-tavern .stg-audience-cheer {
+  flex: none;
+  min-width: 0;
+}
+
+.stg-tavern .stg-bubble {
+  display: inline-block;
+  margin: 0;
+  padding: 1px 12px;
+  border: 1px solid rgb(255 220 160 / 0.5);
+  border-radius: 12px;
+  background: rgb(20 14 8 / 0.92);
+  color: #ffe4b0;
+  font-size: var(--font-size-12, 12px);
+  font-weight: 700;
+  white-space: nowrap;
+  animation: stg-bubble 3s linear forwards;
+}
+
+.stg-tavern .stg-bubble.still {
+  animation: none;
+}
+
+@keyframes stg-bubble {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.stg-chat-button.stg-open::after,
+[data-tool="stg-tavern"].stg-open::after {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5fd35f;
+  box-shadow: 0 0 0 1.5px rgb(20 20 20 / 0.85), 0 0 5px 1px rgb(95 211 95 / 0.7);
+  content: "";
+  pointer-events: none;
+}
+
+/* The small windows of the tavern (suggestion, open tavern, invitation to watch) are opaque in both themes */
+.stg-offer.application {
+  --background: #14110d;
+  background: #14110d;
+}
+
+.stg-offer.application.theme-light {
+  --background: #f1ece1;
+  background: #f1ece1;
 }

@@ -7,14 +7,18 @@ import {syncOffer} from "./offer-app.mjs";
 import {GAMES, GUESTS} from "./games/index.mjs";
 import {applyModuleLanguage} from "./language.mjs";
 import {registerSocket, request} from "./net.mjs";
+import {updateMarkers} from "./marker.mjs";
+import {WATCH_FEATURES, handleBroadcast, userConnected} from "./watch.mjs";
 import {noticeNewVersions, runSelfTest} from "./selftest.mjs";
 import {sampleWindows} from "./sample-windows.mjs";
 import {registerSettings} from "./settings.mjs";
 import {openSettings} from "./config-app.mjs";
-import {GAME_FEATURES, OFFER_FEATURES, RANKING_FEATURES, STAKE_FEATURES, currentOffer, handleRequest, offerOnPause, resumeGuests, tables} from "./tables.mjs";
+import {GAME_FEATURES, LOBBY_FEATURES, OFFER_FEATURES, RANKING_FEATURES, STAKE_FEATURES, currentOffer, handleRequest, offerOnArrival, offerOnPause, resumeGuests, tables} from "./tables.mjs";
 import {chipBalance, setChips} from "./stakes.mjs";
 import {SHARE_FEATURES} from "./share-actions.mjs";
 import {registerUsage} from "./usage.mjs";
+import {registerTips} from "./tips.mjs";
+import {tavernTips} from "./tavern-tips.mjs";
 
 /** The tool in the token controls. */
 const TOOL = "stg-tavern";
@@ -22,10 +26,23 @@ const TOOL = "stg-tavern";
 Hooks.once("init", () => {
   registerHubModule({moduleId: MODULE_ID, tested: TESTED_VERSIONS});
   registerSettings();
+  registerTips(MODULE_ID, tavernTips());
   registerDebug();
-  registerUsage(MODULE_ID, {features: [...Object.values(GAME_FEATURES), ...Object.values(OFFER_FEATURES), ...Object.values(STAKE_FEATURES), ...Object.values(RANKING_FEATURES), ...Object.values(SHARE_FEATURES)],
-    settings: ["chatCards", "pigGoal", "breakOffer", "stakes", "stakeMoney", "contestStats"]});
+  registerUsage(MODULE_ID, {features: [...Object.values(GAME_FEATURES), ...Object.values(OFFER_FEATURES), ...Object.values(LOBBY_FEATURES), ...Object.values(WATCH_FEATURES), ...Object.values(STAKE_FEATURES), ...Object.values(RANKING_FEATURES), ...Object.values(SHARE_FEATURES)],
+    settings: ["chatCards", "pigGoal", "breakOffer", "stakes", "stakeMoney", "contestStats", "cheers"]});
   Hooks.on("pauseGame", offerOnPause);
+  Hooks.on("pauseGame", () => {
+    syncOffer();
+    refreshTavern();
+  });
+  Hooks.on("userConnected", offerOnArrival);
+  Hooks.on("userConnected", userConnected);
+  // A GM who comes or goes changes what the players may do: the open sign, the note
+  Hooks.on("userConnected", () => {
+    updateMarkers();
+    syncOffer();
+  });
+  Hooks.on("renderSceneControls", () => updateMarkers());
   Hooks.on("getSceneControlButtons", onGetSceneControlButtons);
   Hooks.on("renderChatMessageHTML", onRenderChatMessage);
   Hooks.on("renderChatInput", (app, elements) => addChatButton(elements?.["#chat-controls"]));
@@ -67,11 +84,12 @@ Hooks.once("i18nInit", () => {
 
 Hooks.once("ready", async () => {
   await languageReady;
-  registerSocket(handleRequest);
+  registerSocket(handleRequest, handleBroadcast);
   resumeGuests();
   noticeNewVersions();
   refreshTavern();
   syncOffer();
+  updateMarkers();
   addChatButton(document.getElementById("chat-controls"));
 });
 
@@ -103,6 +121,7 @@ export function addChatButton(controls) {
     }
   }
   button.setAttribute("aria-label", t("STG.Title"));
+  updateMarkers([button]);
   const group = button.closest(".stg-chat-controls");
   if ( group ) group.hidden = !!controls.closest("#chat-notifications");
 }

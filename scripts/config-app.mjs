@@ -82,6 +82,7 @@ export class TavernSettings extends HandlebarsApplicationMixin(ApplicationV2) {
     context.contestPlayers = game.users.filter(user => !user.isGM).map(user => ({id: user.id, name: user.name,
       character: user.character?.name ?? "", bonus: Number(bonuses[user.id]) || 0}));
     context.breakOffer = setting("breakOffer") !== false;
+    context.cheers = setting("cheers") !== false;
     context.stakes = !!setting("stakes");
     context.stakeMoney = ["auto", "chips"].map(value => ({value, label: t(`STG.SETTINGS.stakeMoney.${value}`),
       selected: setting("stakeMoney") === value}));
@@ -107,6 +108,7 @@ export class TavernSettings extends HandlebarsApplicationMixin(ApplicationV2) {
       if ( JSON.stringify(disabled) !== JSON.stringify(setting("disabledGames") ?? []) ) changes.push(["disabledGames", disabled]);
       if ( data.chatCards && (data.chatCards !== setting("chatCards")) ) changes.push(["chatCards", data.chatCards]);
       if ( typeof data.breakOffer === "boolean" && (data.breakOffer !== (setting("breakOffer") !== false)) ) changes.push(["breakOffer", data.breakOffer]);
+      if ( typeof data.cheers === "boolean" && (data.cheers !== (setting("cheers") !== false)) ) changes.push(["cheers", data.cheers]);
       if ( typeof data.stakes === "boolean" && (data.stakes !== !!setting("stakes")) ) changes.push(["stakes", data.stakes]);
       if ( data.stakeMoney && ["auto", "chips"].includes(data.stakeMoney) && (data.stakeMoney !== setting("stakeMoney")) ) {
         changes.push(["stakeMoney", data.stakeMoney]);

@@ -601,6 +601,16 @@ async function makeOffer() {
 /** Is a fight running? A pause in the middle of it is no break for the tavern. */
 const combatRunning = () => !!game.combats?.some(combat => combat.started && combat.active);
 
+/**
+ * Hook "updateCombat": a fight that starts takes back a suggestion still open, the break is over.
+ * @param {Combat} combat
+ * @param {object} changes
+ */
+export function offerOnCombat(combat, changes) {
+  if ( !game.user.isActiveGM || !((changes.round === 1) || (changes.active === true)) || !combatRunning() || !currentOffer() ) return;
+  game.settings.set(MODULE_ID, "offer", {});
+}
+
 /** Players who already had their turn for a suggestion at the paused game (active GM, until the game is resumed). */
 const arrived = new Set();
 

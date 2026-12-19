@@ -13,7 +13,7 @@ import {noticeNewVersions, runSelfTest} from "./selftest.mjs";
 import {sampleWindows} from "./sample-windows.mjs";
 import {registerSettings} from "./settings.mjs";
 import {openSettings} from "./config-app.mjs";
-import {GAME_FEATURES, LOBBY_FEATURES, OFFER_FEATURES, RANKING_FEATURES, STAKE_FEATURES, currentOffer, handleRequest, offerOnArrival, offerOnPause, resumeGuests, tables} from "./tables.mjs";
+import {GAME_FEATURES, LOBBY_FEATURES, OFFER_FEATURES, RANKING_FEATURES, STAKE_FEATURES, currentOffer, handleRequest, offerOnArrival, offerOnCombat, offerOnPause, resumeGuests, tables} from "./tables.mjs";
 import {chipBalance, setChips} from "./stakes.mjs";
 import {SHARE_FEATURES} from "./share-actions.mjs";
 import {registerUsage} from "./usage.mjs";
@@ -36,6 +36,7 @@ Hooks.once("init", () => {
     refreshTavern();
   });
   Hooks.on("userConnected", offerOnArrival);
+  Hooks.on("updateCombat", offerOnCombat);
   Hooks.on("userConnected", userConnected);
   // A GM who comes or goes changes what the players may do: the open sign, the note
   Hooks.on("userConnected", () => {

@@ -598,6 +598,9 @@ async function makeOffer() {
   return offer;
 }
 
+/** Is a fight running? A pause in the middle of it is no break for the tavern. */
+const combatRunning = () => !!game.combats?.some(combat => combat.started && combat.active);
+
 /** Players who already had their turn for a suggestion at the paused game (active GM, until the game is resumed). */
 const arrived = new Set();
 
@@ -615,7 +618,7 @@ export function offerOnPause(paused) {
   }
   const players = game.users.filter(u => u.active && !u.isGM);
   for ( const user of players ) arrived.add(user.id);
-  if ( !offerAllowed({enabled: setting("breakOffer") !== false, paused: !!paused, now: Date.now(), lastAt: lastOfferAt, online: players.length}) ) return;
+  if ( !offerAllowed({enabled: setting("breakOffer") !== false, paused: !!paused, now: Date.now(), lastAt: lastOfferAt, online: players.length, inCombat: combatRunning()}) ) return;
   queue = queue.then(() => makeOffer()).catch(err => console.warn(`${MODULE_ID} | No suggestion for the break`, err));
 }
 
@@ -630,7 +633,7 @@ export function offerOnArrival(user, connected) {
   const offer = currentOffer();
   const running = !!offer && ((Date.now() - offer.at) < (OFFER_MINUTES * 60 * 1000));
   if ( !arrivalAllowed({enabled: setting("breakOffer") !== false, paused: game.paused, isPlayer: !user.isGM,
-    arrived: arrived.has(user.id), running, now: Date.now(), lastAt: lastOfferAt}) ) {
+    arrived: arrived.has(user.id), running, now: Date.now(), lastAt: lastOfferAt, inCombat: combatRunning()}) ) {
     if ( !user.isGM && game.paused ) arrived.add(user.id);
     return;
   }

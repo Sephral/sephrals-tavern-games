@@ -49,6 +49,7 @@ test("a pause brings an offer only when the GM did not turn it off, at most ever
   assert.equal(offerAllowed({...base, enabled: false}), false);
   assert.equal(offerAllowed({...base, paused: false}), false, "resuming brings nothing");
   assert.equal(offerAllowed({...base, online: 0}), false, "nobody to offer it to");
+  assert.equal(offerAllowed({...base, inCombat: true}), false, "not in the middle of a fight");
   assert.equal(offerAllowed({...base, lastAt: base.now - OFFER_COOLDOWN + 1}), false);
   assert.equal(offerAllowed({...base, lastAt: base.now - OFFER_COOLDOWN}), true);
 });

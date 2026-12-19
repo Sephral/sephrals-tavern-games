@@ -33,11 +33,13 @@
         <button type="button" data-action="choose">
           <i class="fa-solid {{icon}}" inert></i>
           <span class="stg-entry-text">
-            <strong>{{game}}</strong>
-            <small>{{players}}</small>
+            <strong title="{{game}}">{{game}}</strong>
+            <span class="stg-entry-line">
+              <small>{{players}}</small>
+              <span class="stg-entry-status">{{status}}{{#if mine}} <i class="fa-solid fa-user" inert></i>{{/if}}</span>
+            </span>
             {{#if watch}}<small class="stg-entry-watch"><i class="fa-solid fa-eye" inert></i>{{#if watch.label}} {{watch.label}}{{/if}}{{#if watch.count}} <span class="stg-watch-count" data-tooltip="{{localize "STG.Watch.count"}}">{{watch.count}}</span>{{/if}}</small>{{/if}}
           </span>
-          <span class="stg-entry-status">{{status}}{{#if mine}} <i class="fa-solid fa-user" inert></i>{{/if}}</span>
         </button>
       </li>
       {{else}}

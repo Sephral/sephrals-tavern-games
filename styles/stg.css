@@ -48,7 +48,7 @@
 /* Tables on the left */
 .stg-tavern .stg-list {
   display: flex;
-  flex: 0 0 250px;
+  flex: 0 0 270px;
   flex-direction: column;
   gap: 6px;
   padding: 10px;
@@ -98,6 +98,29 @@
   flex: 1;
   flex-direction: column;
   min-width: 0;
+}
+
+/* the game name on one line, the status next to the players below it */
+.stg-tavern .stg-entry-text strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stg-tavern .stg-entry-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.stg-tavern .stg-entry-line small {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.stg-tavern .stg-entry-line .stg-entry-status {
+  flex: none;
 }
 
 .stg-tavern .stg-entry-text small {

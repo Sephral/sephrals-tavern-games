@@ -49,10 +49,11 @@ export function pickGame({games, offered, played={}, last=null, online=1, rng=Ma
  * @param {number|null} options.lastAt    When the last offer was made
  * @param {number} [options.cooldown]
  * @param {number} [options.online]       Players online
+ * @param {boolean} [options.inCombat]    A fight is running: the pause belongs to it
  * @returns {boolean}
  */
-export function offerAllowed({enabled, paused, now, lastAt, cooldown=OFFER_COOLDOWN, online=1}) {
-  if ( !enabled || !paused || (online < 1) ) return false;
+export function offerAllowed({enabled, paused, now, lastAt, cooldown=OFFER_COOLDOWN, online=1, inCombat=false}) {
+  if ( !enabled || !paused || (online < 1) || inCombat ) return false;
   return (lastAt === null) || (lastAt === undefined) || ((now - lastAt) >= cooldown);
 }
 
@@ -166,7 +167,7 @@ export function endsWithPause(lobby) {
  * @param {number|null} options.lastAt
  * @returns {boolean}
  */
-export function arrivalAllowed({enabled, paused, isPlayer, arrived, running, now, lastAt}) {
+export function arrivalAllowed({enabled, paused, isPlayer, arrived, running, now, lastAt, inCombat=false}) {
   if ( !isPlayer || arrived || running ) return false;
-  return offerAllowed({enabled, paused, now, lastAt, online: 1});
+  return offerAllowed({enabled, paused, now, lastAt, online: 1, inCombat});
 }

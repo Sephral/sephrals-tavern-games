@@ -21,7 +21,8 @@ export const SETTINGS = {
   chatCards: {type: String, default: "all", choices: {
     all: "STG.SETTINGS.chatCards.all", results: "STG.SETTINGS.chatCards.results", off: "STG.SETTINGS.chatCards.off"}},
   pigGoal: {type: Number, default: 50, range: {min: 20, max: 100, step: 10}},
-  breakOffer: {type: Boolean, default: true},
+  // Off by default: a window nobody asked for annoys more than it helps
+  breakOffer: {type: Boolean, default: false},
   cheers: {type: Boolean, default: true, onChange: () => refreshTavern()},
   contestStats: {type: Boolean, default: true},
   stakes: {type: Boolean, default: false},
@@ -43,6 +44,16 @@ function onLanguageChange(value) {
     ui.controls?.render({reset: true})?.catch?.(() => {});
     if ( game.settings.sheet?.rendered ) game.settings.sheet.render();
   });
+}
+
+/**
+ * The break suggestion used to be on by default, so worlds may have it stored as on without anybody asking for it.
+ * It goes off once per world; a GM who wants it switches it on again and it stays on.
+ */
+export async function turnOfferOffOnce() {
+  if ( (game.users.activeGM?.id !== game.user.id) || game.settings.get(MODULE_ID, "offerOffOnce") ) return;
+  if ( game.settings.get(MODULE_ID, "breakOffer") ) await game.settings.set(MODULE_ID, "breakOffer", false);
+  await game.settings.set(MODULE_ID, "offerOffOnce", true);
 }
 
 /** The menu button which runs the self-test. */
@@ -82,6 +93,8 @@ export function registerSettings() {
       syncOffer();
       refreshTavern();
     }});
+  // Whether the switch of the break suggestion was turned off once, see turnOfferOffOnce
+  game.settings.register(MODULE_ID, "offerOffOnce", {scope: "world", config: false, type: Boolean, default: false});
   // The tavern kept open until the session starts (GM switch): {id, at} or empty; closes when the game is resumed
   game.settings.register(MODULE_ID, "lobby", {scope: "world", config: false, type: Object, default: {},
     onChange: () => {

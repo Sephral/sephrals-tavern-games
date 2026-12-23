@@ -17,7 +17,7 @@
 * **Against the regulars:** Old Bertram plays for fun, Mirela the Quick is sharp, and nobody has ever beaten Jasper One Eye at the matchstick game.
 * **The whole room watches:** every table is open to everyone, so the rest of the group can follow along.
 * **Fair play:** the GM's client runs every table, checks every move and keeps hidden things hidden: the dealer's face down card and the dice under everyone's cup.
-* **A suggestion for the break:** pause the game and the players see one suggested game, preferably one nobody has tried yet, with one button to join in. The GM can switch it off. Players who wait for the session can get it too, with one switch for the GM, and the GM can keep the tavern open for good.
+* **A suggestion for the break:** the GM suggests a game with one click and the players see it with one button to join in, preferably a game nobody has tried yet. If you like, every pause brings a suggestion by itself (off by default). Players who wait for the session can get it too, with one switch for the GM, and the GM can keep the tavern open for good.
 * **Watching:** anyone can watch a running table, see who else watches and cheer with applause, wow or a toast. The hidden cups and cards stay hidden.
 * **The first game explains itself:** whoever plays for the first time gets two short lines at the table.
 * **Play for a stake:** twenty one, liar's dice and Mia can be played for play money, never real coins.

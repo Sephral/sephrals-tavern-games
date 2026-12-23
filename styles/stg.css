@@ -1693,6 +1693,7 @@
   background: #14110d;
 }
 
+body.theme-light .stg-offer.application:not(.themed),
 .stg-offer.application.theme-light {
   --background: #f1ece1;
   background: #f1ece1;

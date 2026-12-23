@@ -11,7 +11,7 @@ import {updateMarkers} from "./marker.mjs";
 import {WATCH_FEATURES, handleBroadcast, userConnected} from "./watch.mjs";
 import {noticeNewVersions, runSelfTest} from "./selftest.mjs";
 import {sampleWindows} from "./sample-windows.mjs";
-import {registerSettings} from "./settings.mjs";
+import {registerSettings, turnOfferOffOnce} from "./settings.mjs";
 import {openSettings} from "./config-app.mjs";
 import {GAME_FEATURES, LOBBY_FEATURES, OFFER_FEATURES, RANKING_FEATURES, STAKE_FEATURES, currentOffer, handleRequest, offerOnArrival, offerOnCombat, offerOnPause, resumeGuests, tables} from "./tables.mjs";
 import {chipBalance, setChips} from "./stakes.mjs";
@@ -86,6 +86,7 @@ Hooks.once("i18nInit", () => {
 Hooks.once("ready", async () => {
   await languageReady;
   registerSocket(handleRequest, handleBroadcast);
+  await turnOfferOffOnce().catch(error => console.error(`${MODULE_ID} |`, error));
   resumeGuests();
   noticeNewVersions();
   refreshTavern();

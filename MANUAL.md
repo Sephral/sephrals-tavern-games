@@ -17,7 +17,7 @@ Open the tavern from the token controls on the left (mug icon), with the mug bel
 
 The tavern can suggest a game when the table takes a break, so that games get played that nobody thought of.
 
-* **When:** the GM pauses the game, or clicks *Suggest a game* above the tables in the tavern (the button shows what is suggested while an offer runs, with *Take it back*). A pause brings a suggestion at most every ten minutes, only while a player is online, and only if the setting *Suggestion for the break* is on. The button always works.
+* **When:** the GM pauses the game, or clicks *Suggest a game* above the tables in the tavern (the button shows what is suggested while an offer runs, with *Take it back*). A pause brings a suggestion at most every ten minutes, only while a player is online, and only if the GM switched the setting *Suggestion for the break* on (it is off by default). The button always works.
 * **What:** one game from the games on offer. A game nobody started yet in this world comes first, then the least played, never the same game twice in a row unless it is the only one. With one player online only games a regular can play are suggested, with company any game for two or more.
 * **Who sees it:** the players, in a small window with the game, *Join in* and *Not now*. The GM sees no window. A player who sits at a table gets none. It stays for ten minutes (counted on each screen) or until the GM takes it back, switches the game off or the player says *Not now*. A player who joins later sees an offer that still runs.
 * **One click:** the first click opens a table and sits the player down. Alone at the tavern the regular Old Bertram sits down too and the game starts at once. With company the table waits, the window of the others says who already sits there, and their click sits them down: a game for two then starts, a game for more players waits for the host to press *Start*. No invitation appears in the chat, the suggestion is the invitation.
@@ -127,7 +127,7 @@ The gear in the tavern's title bar opens the tavern settings. The GM also finds 
 | Games on offer | The games a new table can be opened for (GM). Tables already running are played to the end, a game switched off has no *Play again*. With no game on offer the tavern says so and has no *New table* |
 | Module language | Follow Foundry, German or English, for you |
 | Chat messages | Invitations and results, only results, or none |
-| Suggestion for the break | A pause suggests a game to the players (GM, on by default). The button in the tavern always works |
+| Suggestion for the break | A pause suggests a game to the players (GM, off by default). The button in the tavern always works |
 | Spectators may cheer | Watchers of a running table may send applause, wow or a toast (GM, on by default) |
 | Goal in Pig | The score that wins a game of Pig (20 to 100) |
 | Contests use character stats | Arm wrestling, the drinking contest and darts roll with the stats of the characters (GM, on by default). Off means plain dice for every player, the regulars keep their bonus. See [Contests with character stats](#contests-with-character-stats) |

@@ -333,6 +333,23 @@ function seated() {
   return tables().some(table => (table.status !== "done") && table.seats.some(seat => (seat.userId === game.user.id) && !seat.left));
 }
 
+/** Does the offer wait until First Table is done with a new player? */
+let waiting = false;
+
+/** Whether First Table speaks to this player now. The offer comes back once its card is gone. */
+function guided() {
+  const tour = game.modules.get("sephrals-first-table");
+  if ( !tour?.active || !tour.api?.isGuiding?.() ) return false;
+  if ( !waiting ) {
+    waiting = true;
+    Hooks.once("sephrals-first-table.free", () => {
+      waiting = false;
+      syncOffer();
+    });
+  }
+  return true;
+}
+
 /**
  * Show, update or close the offer on this client. Call after a change of the offer or the tables and on "ready".
  */
@@ -345,6 +362,11 @@ export function syncOffer() {
   };
   const offer = currentOffer();
   if ( game.user.isGM || !offer || dismissed.has(offer.id) || !gameOffered(offer.game, setting("disabledGames") ?? []) || seated() ) {
+    close();
+    return syncNotes(false);
+  }
+  // A new player who is greeted by First Table gets one thing at a time
+  if ( guided() ) {
     close();
     return syncNotes(false);
   }

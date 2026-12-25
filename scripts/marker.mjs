@@ -4,22 +4,31 @@
  */
 
 import {setting, t} from "./config.mjs";
+import {refreshMenu} from "./menu.mjs";
 import {cleanLobby, openSign} from "./suggest-rules.mjs";
 
 /** The buttons of the tavern. */
 const BUTTONS = ".stg-chat-button, [data-tool='stg-tavern']";
 
 /**
+ * Does this player see the open sign now?
+ * @returns {boolean}
+ */
+export function tavernOpen() {
+  try {
+    return !game.user.isGM && openSign(cleanLobby(setting("lobby")), !!game.users.activeGM);
+  } catch {
+    // The sign is cosmetic: without the settings there is nothing to show
+    return false;
+  }
+}
+
+/**
  * Show or hide the open sign on the buttons that exist now. Call after the buttons are drawn and whenever the open
  * tavern or the GMs online change.
  */
 export function updateMarkers(buttons = null) {
-  let on = false;
-  try {
-    on = !game.user.isGM && openSign(cleanLobby(setting("lobby")), !!game.users.activeGM);
-  } catch {
-    // The sign is cosmetic: without the settings there is nothing to show
-  }
+  const on = tavernOpen();
   for ( const button of buttons ?? document.querySelectorAll(BUTTONS) ) {
     if ( on ) {
       if ( button.dataset.stgTip === undefined ) button.dataset.stgTip = button.dataset.tooltip ?? "";
@@ -31,4 +40,6 @@ export function updateMarkers(buttons = null) {
     }
     button.classList?.toggle("stg-open", on);
   }
+  // The tool in the menu Module tools shows the same sign
+  if ( !buttons ) refreshMenu();
 }

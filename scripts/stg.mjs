@@ -3,11 +3,12 @@ import {openTavern, refreshTavern, report, stakeActor} from "./app.mjs";
 import {registerDebug} from "./debug.mjs";
 import {saveDebugFile} from "./debug-file.mjs";
 import {registerHubModule} from "./hub.mjs";
+import {registerTools} from "./menu.mjs";
 import {syncOffer} from "./offer-app.mjs";
 import {GAMES, GUESTS} from "./games/index.mjs";
 import {applyModuleLanguage} from "./language.mjs";
 import {registerSocket, request} from "./net.mjs";
-import {updateMarkers} from "./marker.mjs";
+import {tavernOpen, updateMarkers} from "./marker.mjs";
 import {WATCH_FEATURES, handleBroadcast, userConnected} from "./watch.mjs";
 import {noticeNewVersions, runSelfTest} from "./selftest.mjs";
 import {sampleWindows} from "./sample-windows.mjs";
@@ -25,6 +26,7 @@ const TOOL = "stg-tavern";
 
 Hooks.once("init", () => {
   registerHubModule({moduleId: MODULE_ID, tested: TESTED_VERSIONS});
+  registerTools(MODULE_ID, {tools: [{control: TOOL, category: "table", order: 30, badge: () => (tavernOpen() ? t("STG.Lobby.markerTip") : null)}]});
   registerSettings();
   registerTips(MODULE_ID, tavernTips());
   registerDebug();

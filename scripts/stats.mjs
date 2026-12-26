@@ -57,6 +57,27 @@ function swadeSkill(actor, swid) {
 }
 
 /**
+ * The Dark Eye 4.1: a d20 has to stay at or under an attribute, and a talent check spreads its points over three such
+ * dice. An attribute over 10 plus a third of the talent is the same chance on a d20 that has to roll high.
+ * @param {object} actor
+ * @param {string} attribute        The attribute, a key of the system
+ * @param {string} attributeStat    Its name for the players
+ * @param {string} [sid]            The talent, by the id every world has, whatever its language
+ * @param {string} [talentStat]     Its name for the players
+ * @returns {{bonus: number, stat: string|null}|null}
+ */
+function dsaCheck(actor, attribute, attributeStat, sid, talentStat) {
+  const value = num(actor.system?.base?.basicAttributes?.[attribute]?.value);
+  if ( value === null ) return null;
+  // A character nobody filled in (a merchant, a treasure chest) rolls plain dice
+  if ( value <= 0 ) return {bonus: 0, stat: null};
+  const items = actor.items?.contents ?? actor.items ?? [];
+  const points = sid ? num([...items].find(item => item.system?.sid === sid)?.system?.value) : null;
+  if ( points === null ) return {bonus: value - 10, stat: attributeStat};
+  return {bonus: value - 10 + Math.round(points / 3), stat: talentStat};
+}
+
+/**
  * The adapters by game system id. `profile` names the dice, `types` the actor types that can play, `read` takes an
  * actor and the stat a contest asks for ("strength", "toughness", "aim").
  */
@@ -113,6 +134,15 @@ export const ADAPTERS = {
       if ( want === "strength" ) return firstOf(["strength", trait("strength")]);
       if ( want === "toughness" ) return firstOf(["strength", trait("strength")]);
       return firstOf(["finesse", trait("finesse")]);
+    }
+  },
+  "dsa-41": {
+    profile: "d20", types: ["character"],
+    read(actor, want) {
+      // Arm wrestling is a series of plain strength checks in the rules, no talent stands for it
+      if ( want === "strength" ) return dsaCheck(actor, "strength", "bodyStrength");
+      if ( want === "toughness" ) return dsaCheck(actor, "constitution", "constitution", "talent-zechen", "carousing");
+      return dsaCheck(actor, "dexterity", "fingers", "talent-wurfmesser", "throwingKnives");
     }
   }
 };

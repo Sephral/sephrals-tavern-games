@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
 import test from "node:test";
 import {GAMES} from "../scripts/games/index.mjs";
 import {armwrestle, MAX_ROUNDS, TRACK, stepFor} from "../scripts/games/armwrestle.mjs";
@@ -418,6 +419,42 @@ test("Crucible and Daggerheart", () => {
   assert.equal(systemProfile("daggerheart"), "daggerheart");
 });
 
+// A hero as the system stores one: every attribute under base.basicAttributes, talents as items with a sid
+const dsaHero = (attributes, talents = {}) => ({name: "Hero", type: "character",
+  system: {base: {basicAttributes: Object.fromEntries(Object.entries(attributes).map(([key, value]) => [key, {value}]))}},
+  items: {contents: Object.entries(talents).map(([sid, value]) => ({name: "Any name",
+    type: sid === "talent-wurfmesser" ? "combatTalent" : "talent", system: {sid, value, category: "physical", type: "basic"}}))}});
+
+test("The Dark Eye 4.1: strength alone, Carousing with constitution, throwing knives with dexterity", () => {
+  const hero = dsaHero({strength: 15, constitution: 14, dexterity: 12}, {"talent-athletik": 9, "talent-zechen": 7, "talent-wurfmesser": 3});
+  assert.deepEqual(readActor("dsa-41", hero, "armwrestle"), {bonus: 5, stat: "bodyStrength"});
+  assert.deepEqual(readActor("dsa-41", hero, "drinking"), {bonus: 6, stat: "carousing"});
+  assert.deepEqual(readActor("dsa-41", hero, "darts"), {bonus: 3, stat: "throwingKnives"});
+  assert.equal(systemProfile("dsa-41"), "d20");
+  // Without the talent the attribute counts alone, a weak one takes something away
+  const plain = dsaHero({strength: 8, constitution: 11, dexterity: 13});
+  assert.deepEqual(readActor("dsa-41", plain, "armwrestle"), {bonus: -2, stat: "bodyStrength"});
+  assert.deepEqual(readActor("dsa-41", plain, "drinking"), {bonus: 1, stat: "constitution"});
+  assert.deepEqual(readActor("dsa-41", plain, "darts"), {bonus: 3, stat: "fingers"});
+});
+
+test("The Dark Eye 4.1: a character nobody filled in rolls plain dice and is no problem for the self-test", () => {
+  const chest = dsaHero({strength: 0, constitution: 0, dexterity: 0});
+  for ( const contest of CONTESTS ) assert.deepEqual(readActor("dsa-41", chest, contest), {bonus: 0, stat: null});
+  assert.deepEqual(checkStatPaths("dsa-41", [chest]).missing, []);
+  assert.deepEqual(checkStatPaths("dsa-41", [dsaHero({strength: 12, constitution: 12, dexterity: 12})]).missing, []);
+  assert.deepEqual(checkStatPaths("dsa-41", [{name: "Changed", type: "character", system: {}}]).missing, ["strength", "toughness", "aim"]);
+});
+
+test("The Dark Eye 4.1: the stats shown to the players have their names in German and English", async () => {
+  const full = dsaHero({strength: 12, constitution: 12, dexterity: 12}, {"talent-zechen": 1, "talent-wurfmesser": 1});
+  const plain = dsaHero({strength: 12, constitution: 12, dexterity: 12});
+  for ( const lang of ["de", "en"] ) {
+    const names = JSON.parse(await readFile(new URL(`../lang/${lang}.json`, import.meta.url), "utf8")).STG.Stat;
+    for ( const hero of [full, plain] ) for ( const contest of CONTESTS ) assert.ok(names[readActor("dsa-41", hero, contest).stat], `${lang} ${contest}`);
+  }
+});
+
 test("an unknown system, a missing character or a failing reader give a plain roll", () => {
   assert.deepEqual(readActor("shadowdark", dnd5eActor, "darts"), {bonus: 0, stat: null});
   assert.deepEqual(readActor("dnd5e", null, "darts"), {bonus: 0, stat: null});
@@ -472,5 +509,5 @@ test("the self-test finds a character and names the stats it could not read", ()
   assert.deepEqual(checkStatPaths("shadowdark", [dnd5eActor]), {checked: false, missing: []});
   const empty = {name: "Empty", type: "character", system: {}};
   assert.deepEqual(checkStatPaths("dnd5e", [empty]).missing, ["strength", "toughness", "aim"]);
-  assert.deepEqual(Object.keys(ADAPTERS).sort(), ["crucible", "daggerheart", "dnd5e", "pf2e", "sf2e", "swade"]);
+  assert.deepEqual(Object.keys(ADAPTERS).sort(), ["crucible", "daggerheart", "dnd5e", "dsa-41", "pf2e", "sf2e", "swade"]);
 });

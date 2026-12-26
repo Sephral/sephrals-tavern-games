@@ -535,6 +535,10 @@
       "throwing": "Werfen",
       "agility": "Gewandtheit",
       "finesse": "Finesse",
+      "bodyStrength": "Körperkraft",
+      "fingers": "Fingerfertigkeit",
+      "carousing": "Zechen",
+      "throwingKnives": "Wurfmesser",
       "regular": "Können des Stammgasts",
       "tavern": "Bonus der Taverne"
     },

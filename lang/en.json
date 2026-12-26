@@ -535,6 +535,10 @@
       "throwing": "Throwing",
       "agility": "Agility",
       "finesse": "Finesse",
+      "bodyStrength": "Strength",
+      "fingers": "Dexterity",
+      "carousing": "Carousing",
+      "throwingKnives": "Throwing knives",
       "regular": "regular's skill",
       "tavern": "tavern bonus"
     },

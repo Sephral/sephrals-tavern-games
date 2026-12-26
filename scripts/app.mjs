@@ -288,7 +288,8 @@ export class Tavern extends HandlebarsApplicationMixin(ApplicationV2) {
   /** @override */
   static DEFAULT_OPTIONS = {
     id: "stg-tavern",
-    classes: ["stg-tavern"],
+    // Wood and felt are dark in every theme: the window keeps the dark theme, so text, buttons and fields fit them
+    classes: ["stg-tavern", "themed", "theme-dark"],
     window: {title: "STG.Title", icon: "fa-solid fa-beer-mug-empty", resizable: true},
     position: {width: 900, height: 640},
     actions: {

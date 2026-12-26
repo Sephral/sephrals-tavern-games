@@ -57,7 +57,9 @@
   background: linear-gradient(180deg, #3a2618, #2a1b11);
 }
 
+/* flex none: with many tables the list scrolls, the button keeps its height */
 .stg-tavern .stg-new {
+  flex: none;
   height: 34px;
 }
 

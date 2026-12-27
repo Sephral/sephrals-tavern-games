@@ -674,6 +674,13 @@
   font-weight: bold;
 }
 
+/* The lines of the ranking bring their own number */
+.stg-chat ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* Gear in the title bar: a plain header icon like the close button */
 .stg-tavern .window-header .header-control {
   height: auto;
@@ -1339,6 +1346,12 @@
   object-fit: contain;
   border: 0;
   border-radius: 6px;
+}
+
+/* The buttons take the room their text needs, long labels of other languages stay on one line */
+.stg-share-dialog .form-footer button {
+  flex: 1 1 auto;
+  white-space: nowrap;
 }
 
 .stg-share-dialog .stg-share .stg-note {

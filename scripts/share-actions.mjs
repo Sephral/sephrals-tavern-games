@@ -211,7 +211,7 @@ export function shareDialogOptions(model, previewUrl, ratio = "") {
     id: "stg-share",
     classes: ["stg-share-dialog"],
     window: {title: t("STG.Share.title"), icon: "fa-solid fa-share-nodes"},
-    position: {width: 520},
+    position: {width: 560},
     content: `<div class="stg-share"><img alt="${esc(t("STG.Share.preview"))}"${ratio}>`
       + `${canCopyImage() ? "" : `<p class="stg-note">${esc(t("STG.Share.plainHttp"))}</p>`}</div>`,
     buttons,

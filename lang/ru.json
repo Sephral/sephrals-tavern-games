@@ -535,6 +535,10 @@
       "throwing": "Метание",
       "agility": "Ловкость",
       "finesse": "Искусность",
+      "bodyStrength": "Сила",
+      "fingers": "Ловкость",
+      "carousing": "Кутёж",
+      "throwingKnives": "Метание ножей",
       "regular": "навык завсегдатая",
       "tavern": "бонус таверны"
     },
